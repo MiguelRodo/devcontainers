@@ -16,7 +16,7 @@
     },
     "ghcr.io/rocker-org/devcontainer-features/r-rig:2": {
       "version": "none",
-      "arfVersion": "0.7.2",
+      "arfVersion": "latest",
       "vscodeRSupport": "none"
     },
     "ghcr.io/rocker-org/devcontainer-features/quarto-cli:1": {
