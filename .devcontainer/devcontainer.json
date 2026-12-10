@@ -1,27 +1,13 @@
 {
-  "name": "BioConductor Release 3.23",
-  "build": { "dockerfile": "Dockerfile" },
+  "name": "R 4.0.0 Apptainer",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
   "containerUser": "rstudio",
   "features": {
-    "ghcr.io/devcontainers/features/common-utils:2": {
-        "username": "rstudio",
-        "installZsh": false,
-        "upgradePackages": false,
-        "installSsl": false
-    },
     "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
-    "ghcr.io/MiguelRodo/DevContainerFeatures/utils:1.2.2": {},
-    "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
-      "packages": "xvfb,vim,libcurl4-openssl-dev,libsecret-1-dev,jq,qpdf"
-    },
-    "ghcr.io/rocker-org/devcontainer-features/r-rig:2": {
-      "version": "none",
-      "arfVersion": "latest",
-      "vscodeRSupport": "none"
-    },
-    "ghcr.io/rocker-org/devcontainer-features/quarto-cli:1": {
-      "installTinyTex": true 
+    "./features/dcf/src/renv-cache": {
+      "createUnifiedLockfile": "false"
     }
   }
 }
-
