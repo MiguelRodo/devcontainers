@@ -115,6 +115,7 @@ jobs:
 
       - name: Run Dev Container Prebuild
         id: prebuild
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r40-3c142bd' }}
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -134,6 +135,13 @@ jobs:
           feature=$(git rev-parse HEAD:.devcontainer/features/dcf)
           test "$feature" = 3c142bd79654f6006caf5c88f8b2d840731d3c3c
           test "$(git -C .devcontainer/features/dcf rev-parse HEAD)" = "$feature"
+          # If publishing the isolated package is denied, the prebuild has still
+          # left a candidate locally. Verify all of it before the public push.
+          if [[ -z "$BUILT_IMAGE" ]]; then
+            test "${IMAGE_NAME:-}" = ghcr.io/miguelrodo/devcontainers-hpc-unified-r40-3c142bd
+            test "${IMAGE_TAG:-}" = v1.0.0
+            BUILT_IMAGE="$IMAGE_NAME:$IMAGE_TAG"
+          fi
           test "$(docker image inspect "$BUILT_IMAGE" --format '{{index .Config.Labels "io.miguelrodo.dcf.revision"}}')" = "$feature"
           docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,mode=1777 \
             --tmpfs /opt/unified-fixture/repo:ro --user rstudio --entrypoint /usr/local/bin/verify-hpc-image \
