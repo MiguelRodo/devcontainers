@@ -1,4 +1,4 @@
-FROM ghcr.io/miguelrodo/devcontainers-r-4.0.0@sha256:9411db030b19064ac557a26cae4e63af7ab4904ec7de3cacd134b897545def60
+FROM ghcr.io/miguelrodo/devcontainers-r-4.0.0:v1.0.0@sha256:7b4f6055345ffbd4691520c6e53e48912e6d70ef5be91ef6c800d5168de0ea45
 
 USER root
 LABEL io.miguelrodo.dcf.revision="3c142bd79654f6006caf5c88f8b2d840731d3c3c"
