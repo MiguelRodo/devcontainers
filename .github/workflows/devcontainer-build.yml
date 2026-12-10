@@ -1,13 +1,18 @@
 name: 'Pre-build Dev Container'
 
 on:
+  pull_request:
+    branches: [r-4.0.0, r-latest]
   push:
+    branches: [r-4.0.0, r-latest]
     tags:
       - 'v*'
       - '*-v*'
+    paths:
+      - .devcontainer/image-version
   workflow_dispatch:
     inputs:
-      target_branch: 
+      target_branch:
         description: 'Branch to check out and build'
         required: true
         default: 'main'
@@ -35,7 +40,54 @@ on:
           - 'true'
 
 jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository and pinned feature
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+      - name: Build candidate image
+        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          imageName: local/devcontainers-offline-check
+          imageTag: ci
+          push: never
+      - name: Restore pinned packages as a non-root user offline
+        run: |
+          docker run --rm --network none --user rstudio --entrypoint /bin/bash -i \
+            local/devcontainers-offline-check:ci -s <<'SMOKE'
+          set -euo pipefail
+          work=$(mktemp -d)
+          cd "$work"
+          export R_LIBS_USER="$work/r-library"
+          export RENV_PATHS_ROOT="$work/state"
+          export RENV_PATHS_LIBRARY_ROOT="$work/library"
+          export RENV_PATHS_SANDBOX="$work/sandbox"
+          export RENV_PATHS_CACHE="$work/cache:/renv/cache"
+          mkdir -p "$R_LIBS_USER" "$work/cache"
+          fixture=/usr/local/share/renv-cache/lockfiles/apptainer-smoke/renv.lock
+          cp "$fixture" renv.lock
+          renv-cache-restore --restore
+          Rscript -e '
+            lock <- renv::lockfile_read("renv.lock")
+            stopifnot(
+              as.character(getRversion()) == lock$R$Version,
+              as.character(getNamespaceVersion("renv")) == lock$Packages$renv$Version,
+              as.character(packageVersion("digest")) == lock$Packages$digest$Version,
+              startsWith(normalizePath(find.package("digest")), "/renv/cache/"),
+              nzchar(digest::digest("apptainer smoke"))
+            )
+          '
+          cmp "$fixture" renv.lock
+          SMOKE
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     concurrency:
       group: ${{ github.workflow }}-${{ inputs.target_branch || github.ref }}
@@ -45,17 +97,27 @@ jobs:
       packages: write
 
     steps:
-      - name: Checkout repository
+      - name: Checkout repository and pinned feature
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.target_branch }}
           fetch-depth: 0
+          submodules: true
+
+      - name: Read image version on a branch release
+        id: branch-release
+        if: github.event_name == 'push' && github.ref_type == 'branch'
+        shell: bash
+        run: |
+          version=$(cat .devcontainer/image-version)
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
       - name: Run Dev Container Prebuild
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           target_branch: ${{ inputs.target_branch }}
-          bump_type: ${{ github.event.inputs.bump_type }}
-          version: ${{ github.event.inputs.version }}
-          no_cache: ${{ github.event.inputs.no_cache }}
+          bump_type: ${{ inputs.bump_type }}
+          version: ${{ steps.branch-release.outputs.version || inputs.version }}
+          no_cache: ${{ inputs.no_cache || 'false' }}
