@@ -114,6 +114,7 @@ jobs:
           printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
 
       - name: Run Dev Container Prebuild
+        id: prebuild
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -121,3 +122,61 @@ jobs:
           bump_type: ${{ inputs.bump_type }}
           version: ${{ steps.branch-release.outputs.version || inputs.version }}
           no_cache: ${{ inputs.no_cache || 'false' }}
+          inject_build_info: 'false'
+
+      - name: Verify the published HPC test image offline
+        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r462-3c142bd' && inputs.target_branch == github.ref_name
+        shell: bash
+        env:
+          BUILT_REF: ${{ steps.prebuild.outputs.image_ref }}
+          PUBLIC_IMAGE: ghcr.io/miguelrodo/devcontainers-r-latest
+        run: |
+          set -euo pipefail
+          feature_sha=$(git -C .devcontainer/features/dcf rev-parse HEAD)
+          test "$feature_sha" = 3c142bd79654f6006caf5c88f8b2d840731d3c3c
+          test "$(git rev-parse HEAD:.devcontainer/features/dcf)" = "$feature_sha"
+          test "$(docker image inspect "$BUILT_REF" --format '{{index .Config.Labels "io.miguelrodo.dcf.revision"}}')" = "$feature_sha"
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,mode=1777 \
+            --tmpfs /opt/unified-fixture/repo:ro --user rstudio --entrypoint /usr/local/bin/verify-hpc-image \
+            "$BUILT_REF" 4.6.2 1.3.1 abind
+
+          public_manifest() {
+            local repository=${1#ghcr.io/} ref=$2 token
+            token=$(curl -fsSG https://ghcr.io/token --data-urlencode service=ghcr.io \
+              --data-urlencode "scope=repository:$repository:pull" | jq -er '.token') || return
+            curl -fsS -H "Authorization: Bearer $token" \
+              -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.v2+json, application/vnd.docker.distribution.manifest.list.v2+json' \
+              "https://ghcr.io/v2/$repository/manifests/$ref"
+          }
+
+          image=${BUILT_REF%:*}
+          tag=${BUILT_REF##*:}
+          manifest="$RUNNER_TEMP/hpc-manifest.json"
+          if ! public_manifest "$image" "$tag" > "$manifest"; then
+            for alias in v1.0.0 latest v1 v1.0; do
+              public_manifest "$PUBLIC_IMAGE" "$alias" | sha256sum
+            done > "$RUNNER_TEMP/hpc-aliases-before"
+            image=$PUBLIC_IMAGE
+            tag="hpc-unified-${feature_sha:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+            docker tag "$BUILT_REF" "$image:$tag"
+            docker push "$image:$tag"
+            public_manifest "$image" "$tag" > "$manifest"
+            for alias in v1.0.0 latest v1 v1.0; do
+              public_manifest "$PUBLIC_IMAGE" "$alias" | sha256sum
+            done > "$RUNNER_TEMP/hpc-aliases-after"
+            diff -u "$RUNNER_TEMP/hpc-aliases-before" "$RUNNER_TEMP/hpc-aliases-after"
+          fi
+
+          if jq -e 'has("manifests")' "$manifest" >/dev/null; then
+            digest=$(jq -er 'first(.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest)' "$manifest")
+            public_manifest "$image" "$digest" > "$manifest"
+          else
+            digest="sha256:$(sha256sum "$manifest" | cut -d ' ' -f1)"
+          fi
+          test "sha256:$(sha256sum "$manifest" | cut -d ' ' -f1)" = "$digest"
+          test "$(jq -er '.config.digest' "$manifest")" = "$(docker image inspect "$BUILT_REF" --format '{{.Id}}')"
+          {
+            printf 'HPC_DCF_COMMIT=%s\n' "$feature_sha"
+            printf 'HPC_OCI_REF=%s@%s\n' "$image" "$digest"
+            printf 'HPC_TEST_TAG=%s:%s\n' "$image" "$tag"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
