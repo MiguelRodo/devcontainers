@@ -1,13 +1,18 @@
 {
-  "name": "R 4.0.0 Apptainer",
+  "name": "R 4.0.0 unified Apptainer test",
   "build": {
     "dockerfile": "Dockerfile"
   },
   "containerUser": "rstudio",
   "features": {
-    "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
     "./features/dcf/src/renv-cache": {
-      "createUnifiedLockfile": "false"
+      "lockfileDir": "/opt/unified-fixture/inputs",
+      "cranMirror": "file:///opt/unified-fixture/repo",
+      "createUnifiedLockfile": "true",
+      "update": true,
+      "pkg": "dcUnifiedExtra@1.0.0",
+      "purgePostUnification": "none",
+      "installSystemRequirements": false
     }
   }
 }
