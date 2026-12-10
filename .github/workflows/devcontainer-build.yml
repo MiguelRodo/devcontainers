@@ -115,6 +115,7 @@ jobs:
 
       - name: Run Dev Container Prebuild
         id: prebuild
+        continue-on-error: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r462-3c142bd' && inputs.target_branch == github.ref_name }}
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -132,6 +133,8 @@ jobs:
           PUBLIC_IMAGE: ghcr.io/miguelrodo/devcontainers-r-latest
         run: |
           set -euo pipefail
+          BUILT_REF=${BUILT_REF:-${IMAGE_NAME:?}:${IMAGE_TAG:?}}
+          test "$BUILT_REF" = "ghcr.io/miguelrodo/devcontainers-hpc-unified-r462-3c142bd:v1.0.0"
           feature_sha=$(git -C .devcontainer/features/dcf rev-parse HEAD)
           test "$feature_sha" = 3c142bd79654f6006caf5c88f8b2d840731d3c3c
           test "$(git rev-parse HEAD:.devcontainer/features/dcf)" = "$feature_sha"
