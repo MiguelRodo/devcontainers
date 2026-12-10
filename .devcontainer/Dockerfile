@@ -3,6 +3,9 @@ FROM ghcr.io/miguelrodo/devcontainers-r-4.0.0:v1.0.0@sha256:7b4f6055345ffbd46915
 USER root
 LABEL io.miguelrodo.dcf.revision="3c142bd79654f6006caf5c88f8b2d840731d3c3c"
 
+# Create the image user's standard R 4.0 library before warming the fixtures.
+# A noninteractive renv activation does not reload R's library paths.
+RUN su rstudio -c 'Rscript --vanilla -e '\''dir.create(path.expand(Sys.getenv("R_LIBS_USER")), recursive = TRUE, showWarnings = FALSE)'\'''
 COPY features/dcf/test/_global/renv-cache-unified-build/fixture.R /tmp/unified-fixture.R
 RUN Rscript --vanilla /tmp/unified-fixture.R \
     && mkdir -p /opt/unified-fixture/inputs \
