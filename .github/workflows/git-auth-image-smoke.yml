@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - name: Verify published image package and executable versions
+      - name: Verify published image and executable versions
         shell: bash
         env:
           TARGET: ${{ inputs.target }}
@@ -34,9 +34,11 @@ jobs:
           ref="$image@$DIGEST"
           docker pull --quiet --platform linux/amd64 "$ref" >/dev/null
           test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$ref")" = linux/amd64
-          docker run --rm -i --platform linux/amd64 --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --entrypoint /bin/sh "$ref" -se -- "$repos_version" "$setup_version" <<'SH'
-          test "$(dpkg-query -W -f='${Version}' repos)" = "$1"
-          test "$(dpkg-query -W -f='${Version}' setupmjr)" = "$2"
-          repos --version
-          setupmjr --version
+          docker run --rm -i --platform linux/amd64 --network none --read-only --cap-drop=ALL --security-opt=no-new-privileges --entrypoint /bin/sh "$ref" -se -- "$repos_version" "$setup_version" "$TARGET" <<'SH'
+          if [ "$3" = 2026-mimosa-stan ]; then
+            test "$(dpkg-query -W -f='${Version}' repos)" = "$1"
+            test "$(dpkg-query -W -f='${Version}' setupmjr)" = "$2"
+          fi
+          test "$(repos --version)" = "repos version $1"
+          test "$(setupmjr --version)" = "setupmjr version $2"
           SH

@@ -59,7 +59,7 @@ jobs:
             local/devcontainers-offline-check:ci -s <<'SMOKE'
           set -euo pipefail
           setupmjr --version | grep -Fx "setupmjr version 0.12.6"
-          repos --version | grep -F "2.9.0"
+          repos --version | grep -Fx "repos version 2.9.0"
           work=$(mktemp -d)
           cd "$work"
           export R_LIBS_USER="$work/r-library"
@@ -79,7 +79,7 @@ jobs:
               as.character(getNamespaceVersion("renv")) == lock$Packages$renv$Version,
               as.character(packageVersion("digest")) == lock$Packages$digest$Version,
               startsWith(normalizePath(find.package("digest")), "/renv/cache/"),
-              nzchar(digest::digest("apptainer smoke"))
+              nzchar(digest::digest("restore smoke"))
             )
           '
           # Launch R again with the same library and check the compiled package.
