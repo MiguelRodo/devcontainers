@@ -53,15 +53,28 @@ jobs:
           imageName: local/devcontainers-offline-check
           imageTag: ci
           push: never
-      - name: Restore pinned packages as a non-root user offline
+      - name: Check inherited arf settings and restore pinned packages offline
         run: |
+          docker image inspect --format '{{index .Config.Labels "devcontainer.metadata"}}' local/devcontainers-offline-check:ci |
+            jq -e '
+              ([.[] | select(.onCreateCommand == ["setupmjr", "r"])] | length) == 1 and
+              any(.[]; .customizations.vscode.settings |
+                .["r.rterm.linux"] == "arf" and .["r.bracketedPaste"] == true)
+            '
           docker run --rm --network none --user rstudio --entrypoint /bin/bash -i \
             local/devcontainers-offline-check:ci -s <<'SMOKE'
           set -euo pipefail
-          setupmjr --version | grep -Fx "setupmjr version 0.12.6"
-          repos --version | grep -Fx "repos version 2.9.0"
+          setupmjr --version | grep -Fx "setupmjr version 0.14.0"
+          repos --version | grep -Fx "repos version 2.10.0"
+          arf --version | grep -Fx "arf 0.7.2"
+          setupmjr r
+          arf config check
+          grep -Fx "auto_match = false" "$HOME/.config/arf/arf.toml"
+          arf -e 'stopifnot(getRversion() == "4.6.2")'
           work=$(mktemp -d)
-          cd "$work"
+          # Keep runtime libraries outside the project scanned by renv::status().
+          mkdir "$work/project"
+          cd "$work/project"
           export R_LIBS_USER="$work/r-library"
           export RENV_PATHS_ROOT="$work/state"
           export RENV_PATHS_LIBRARY_ROOT="$work/library"
@@ -70,6 +83,7 @@ jobs:
           mkdir -p "$R_LIBS_USER" "$work/cache"
           fixture=/usr/local/share/renv-cache/lockfiles/restore-smoke/renv.lock
           cp "$fixture" renv.lock
+          echo 'stopifnot(nzchar(digest::digest(1)), renv::status()$synchronized)' > smoke.R
           export RENV_CONFIG_CONNECT_TIMEOUT=2 RENV_CONFIG_CONNECT_RETRY=1
           renv-cache-restore --restore
           Rscript -e '
@@ -83,7 +97,7 @@ jobs:
             )
           '
           # Launch R again with the same library and check the compiled package.
-          Rscript -e 'stopifnot(startsWith(normalizePath(find.package("digest")), "/renv/cache/"), nzchar(digest::digest(1)))'
+          Rscript smoke.R
           cmp "$fixture" renv.lock
           SMOKE
 
