@@ -237,6 +237,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Open a terminal inside the container, change to the project root and select the intended renv profile. Check the lockfile first. A missing lock can result in a successful exit without a restore.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'p &lt;- renv::paths$lockfile(project = getwd()); print(p); stopifnot(file.exists(p))'</span> <span class="kw">&amp;&amp;</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">renv-cache-restore</span> <span class="at">--restore</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The pinned v1.18.0 image uses the exact CLI shown above. The <a href="https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html"><code>--development</code> workflow</a> requires an image with a newer Feature, such as 1.19.1. That workflow can accept compatible upgrades. Review missing packages, failures and version differences before analysis. Preserve the lockfile and use a clean library for an exact reproduction.</p>
 <p>The image contains a small verification fixture. It does not include every project’s dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version.</p>
 </section>
 <section id="keep-the-runtime-writable" class="level2">
@@ -271,7 +272,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>For persistence across rebuilds, mount a private volume at <code>/renv/runtime</code> that the development user can write to. Keep the project’s activation files too. Use separate storage for incompatible R or system library builds.</p>
+<p>With Docker, including Docker from WSL, a named volume survives a rebuild on the same host until deleted. A new machine or codespace needs its own cache. Keep the mount in the same project configuration and leave <code>/renv/cache</code> visible. For persistence across rebuilds, mount a private volume at <code>/renv/runtime</code> that the development user can write to. Keep the project’s activation files too. Use separate storage for incompatible R or system library builds.</p>
 <p>To check offline readiness, restore into a fresh runtime with networking disabled. Reopen the same project with the same runtime, run <code>renv::status()</code> and exercise a compiled dependency. See <a href="https://miguelrodo.github.io/renvvv/articles/provisioning.html">renvvv provisioning</a> and <a href="https://miguelrodo.github.io/apptainermjr/">Apptainer runtime storage</a>.</p>
 
 
