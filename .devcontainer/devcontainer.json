@@ -1,5 +1,5 @@
 {
-  "name": "BioConductor Release 3.23",
+  "name": "R 4.6.2 and Bioconductor 3.24",
   "build": { "dockerfile": "Dockerfile" },
   "containerUser": "rstudio",
   "features": {
@@ -10,7 +10,11 @@
         "installSsl": false
     },
     "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
-    "ghcr.io/MiguelRodo/DevContainerFeatures/utils:1.2.2": {},
+    "ghcr.io/MiguelRodo/DevContainerFeatures/utils:1.2.2": {
+      "reposVersion": "2.9.0",
+      "setupmjrVersion": "0.12.6"
+    },
+    "ghcr.io/miguelrodo/devcontainerfeatures/renv-cache:1.18.0": {},
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
       "packages": "xvfb,vim,libcurl4-openssl-dev,libsecret-1-dev,jq,qpdf"
     },
