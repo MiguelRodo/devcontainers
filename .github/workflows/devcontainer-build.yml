@@ -64,13 +64,21 @@ jobs:
           docker run --rm --network none --user rstudio --entrypoint /bin/bash -i \
             local/devcontainers-offline-check:ci -s <<'SMOKE'
           set -euo pipefail
-          setupmjr --version | grep -Fx "setupmjr version 0.14.0"
+          setupmjr --version | grep -Fx "setupmjr version 0.15.0"
           repos --version | grep -Fx "repos version 2.10.0"
           arf --version | grep -Fx "arf 0.7.2"
           setupmjr r
           arf config check
           grep -Fx "auto_match = false" "$HOME/.config/arf/arf.toml"
-          arf -e 'stopifnot(getRversion() == "4.6.2")'
+          arf -e '
+            rules <- read.dcf("~/.lintr")[1, "linters"]
+            stopifnot(
+              getRversion() == "4.6.2",
+              identical(str2lang(rules), quote(linters_with_defaults(
+                object_length_linter = NULL, object_name_linter = NULL
+              )))
+            )
+          '
           work=$(mktemp -d)
           # Keep runtime libraries outside the project scanned by renv::status().
           mkdir "$work/project"
