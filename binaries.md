@@ -1,0 +1,48 @@
+# Optional R binary providers
+
+The main R image accepts a comma-separated list of compatible R repositories
+through `RENVVV_PROVIDER_URLS`. Set `RENVVV_PROVIDER_PROFILE=custom`
+when supplying URLs. The default profile is `auto`, with no organisation's
+services configured. For example, a SATVI project may set
+`RENVVV_PROVIDER_URLS=https://satvilab.r-universe.dev`. A GitHub release
+page is not an R repository. Configure a reviewed catalogue separately.
+
+### Rebuild with an approved release catalogue
+
+Leave `RENVVV_RELEASE_CATALOGUE` empty to disable release downloads. Only
+use a trusted, public schema-1 JSON catalogue. Never provide a token in a
+build argument. For local review, put a catalogue at
+`.devcontainer/releases.json` and set the variable to
+`/inputs/releases.json`. A local catalogue still points to public assets.
+
+1. Copy each matching reviewed lock to `.devcontainer/locks/<name>/renv.lock`.
+   Include only locks for this image's R patch and Bioconductor release.
+   Anything installed in a published image needs redistribution review.
+2. Supply the catalogue and rebuild the single project configuration.
+
+   ```sh
+   export RENVVV_RELEASE_CATALOGUE=/inputs/releases.json
+   devcontainer build --workspace-folder . --no-cache
+   ```
+
+3. Review the selected asset URLs and hashes and the per-package versions
+   and acquisition methods in the build log. A selected download alone does
+   not prove installation. Look for `binary` or `cache`. Missing matches
+   retain the ordinary exact prewarm path, which can compile from source.
+   An incomplete prewarm stops the build. Verify the original locks remain
+   unchanged and test a clean project with `renv-cache-restore --restore`.
+
+Use a versioned HTTPS URL in place of the local path for shared builds.
+GitHub repository variables with these same names configure the existing
+prebuild job. When a catalogue changes at a stable URL, rebuild without the
+Docker cache. The BuildKit step reads the inputs without copying them into
+the image. The temporary provisioning tools are isolated from project pins.
+The Feature retains its normal smoke lock and runtime setup.
+
+Keep `/renv/cache` visible to Docker, Codespaces or Apptainer. Mount a
+separate writable `/renv/runtime` per incompatible environment. Changing a
+profile at runtime cannot remove packages already baked into the image.
+Rebuild with `RENVVV_PROVIDER_PROFILE=none` to disable optional providers.
+
+See the [disposable consumer example](https://github.com/SATVILab/devcontainers/tree/main/approved-binaries)
+for an offline check with an isolated native fixture.
