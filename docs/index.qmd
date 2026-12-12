@@ -6,7 +6,7 @@ Use the **main** image for R and Bioconductor projects. The [comp template](http
 
 ```json
 {
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.17.0"
+  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.18.0"
 }
 ```
 
@@ -14,18 +14,18 @@ Use the **main** image for R and Bioconductor projects. The [comp template](http
 
 | Use | Image and runtime | Verification |
 | --- | --- | --- |
-| Production | `devcontainers-main:v1.17.0` with R 4.6.2 and Bioconductor 3.24 | [Build](https://github.com/MiguelRodo/devcontainers/actions/runs/48952831375) · [CLI checks](https://github.com/MiguelRodo/devcontainers/actions/runs/48953180375) |
+| Production | `devcontainers-main:v1.18.0` with R 4.6.2 and Bioconductor 3.24 | [Build](https://github.com/MiguelRodo/devcontainers/actions/runs/48955106593) · [CLI checks](https://github.com/MiguelRodo/devcontainers/actions/runs/48955413128) |
 | Compatibility testing | `devcontainers-r-4.0.0:v1.1.0` with R 4.0.0 | [Test image build](https://github.com/MiguelRodo/devcontainers/actions/runs/48940447328) |
 
 Both images use the `ghcr.io/miguelrodo/` prefix. The `r-latest` branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.
 
 ```json
 {
-  "image": "ghcr.io/miguelrodo/devcontainers-main@sha256:8679bb3839c5f7ea19e54fec80c49bb5a0d3fa07652479b40b746ed2bcb207af"
+  "image": "ghcr.io/miguelrodo/devcontainers-main@sha256:c538c77743c9192ad1dc38f78b3604af7b3649da86d62bfa6faf0f3ba65e483a"
 }
 ```
 
-The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.14.0. It already provides [renv-cache](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html). Adding a second copy to the same image is unnecessary.
+The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.15.0. It already provides [renv-cache](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html). Adding a second copy to the same image is unnecessary.
 
 ## R console
 
@@ -39,7 +39,7 @@ arf config check
 arf
 ```
 
-Lint rules are optional. See [R setup with arf](https://miguelrodo.github.io/setupmjr/r.html).
+The creation hook also writes `~/.lintr` if absent. The default rules disable object name and length checks while keeping other linters enabled. Install `lintr` in the project to run checks. For manual setup without lint settings, run `setupmjr r --not-lintr`. See [R setup with arf](https://miguelrodo.github.io/setupmjr/r.html).
 
 ## Restore a project
 
