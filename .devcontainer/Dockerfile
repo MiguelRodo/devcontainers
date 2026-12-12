@@ -7,6 +7,7 @@ COPY renv-fixture/renv.lock /usr/local/share/renv-cache/lockfiles/restore-smoke/
 ARG RENVVV_PROVIDER_PROFILE=auto
 ARG RENVVV_PROVIDER_URLS=
 ARG RENVVV_RELEASE_CATALOGUE=
+ARG RENVVV_PREWARM_RELAXED=true
 ENV RENVVV_PROVIDER_PROFILE=${RENVVV_PROVIDER_PROFILE} \
     RENVVV_PROVIDER_URLS=${RENVVV_PROVIDER_URLS}
 RUN --mount=type=bind,target=/inputs --mount=type=tmpfs,target=/tmp \
