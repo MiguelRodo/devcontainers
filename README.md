@@ -33,6 +33,8 @@ This works with both VS Code and [Positron](https://github.com/posit-dev/positro
 
 Use `main` for current R and Bioconductor. The `r-4.0.0` and `r-latest` branches are compatibility test images. The production image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
 
+[Configure optional R repositories and approved release binaries](binaries.md).
+
 ## Adding or updating a container
 
 Images are built and stored in this repository's GitHub Container Registry using the [`MiguelRodo/actions/prebuild-devcontainer`](https://github.com/MiguelRodo/actions) GitHub Action. A new image is built and published whenever a tag is pushed.
