@@ -192,7 +192,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use the <strong>main</strong> image for R and Bioconductor projects. The <a href="https://miguelrodo.github.io/comp/">comp template</a> includes the editor configuration. To add just the base image to an existing project, put this in <code>.devcontainer/devcontainer.json</code> and rebuild.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main:v1.17.0"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main:v1.18.0"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="choose-an-image" class="level2">
 <h2 class="anchored" data-anchor-id="choose-an-image">Choose an image</h2>
@@ -207,8 +207,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Production</td>
-<td><code>devcontainers-main:v1.17.0</code> with R 4.6.2 and Bioconductor 3.24</td>
-<td><a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48952831375">Build</a> · <a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48953180375">CLI checks</a></td>
+<td><code>devcontainers-main:v1.18.0</code> with R 4.6.2 and Bioconductor 3.24</td>
+<td><a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48955106593">Build</a> · <a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48955413128">CLI checks</a></td>
 </tr>
 <tr class="even">
 <td>Compatibility testing</td>
@@ -219,9 +219,9 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </table>
 <p>Both images use the <code>ghcr.io/miguelrodo/</code> prefix. The <code>r-latest</code> branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main@sha256:8679bb3839c5f7ea19e54fec80c49bb5a0d3fa07652479b40b746ed2bcb207af"</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main@sha256:c538c77743c9192ad1dc38f78b3604af7b3649da86d62bfa6faf0f3ba65e483a"</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.14.0. It already provides <a href="https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html">renv-cache</a>. Adding a second copy to the same image is unnecessary.</p>
+<p>The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.15.0. It already provides <a href="https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html">renv-cache</a>. Adding a second copy to the same image is unnecessary.</p>
 </section>
 <section id="r-console" class="level2">
 <h2 class="anchored" data-anchor-id="r-console">R console</h2>
@@ -230,7 +230,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">setupmjr</span> r</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">arf</span> config check</span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">arf</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Lint rules are optional. See <a href="https://miguelrodo.github.io/setupmjr/r.html">R setup with arf</a>.</p>
+<p>The creation hook also writes <code>~/.lintr</code> if absent. The default rules disable object name and length checks while keeping other linters enabled. Install <code>lintr</code> in the project to run checks. For manual setup without lint settings, run <code>setupmjr r --not-lintr</code>. See <a href="https://miguelrodo.github.io/setupmjr/r.html">R setup with arf</a>.</p>
 </section>
 <section id="restore-a-project" class="level2">
 <h2 class="anchored" data-anchor-id="restore-a-project">Restore a project</h2>

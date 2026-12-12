@@ -11,14 +11,14 @@
     "href": "index.html#choose-an-image",
     "title": "R and Bioconductor images",
     "section": "Choose an image",
-    "text": "Choose an image\n\n\n\nUse\nImage and runtime\nVerification\n\n\n\n\nProduction\ndevcontainers-main:v1.17.0 with R 4.6.2 and Bioconductor 3.24\nBuild · CLI checks\n\n\nCompatibility testing\ndevcontainers-r-4.0.0:v1.1.0 with R 4.0.0\nTest image build\n\n\n\nBoth images use the ghcr.io/miguelrodo/ prefix. The r-latest branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.\n{\n  \"image\": \"ghcr.io/miguelrodo/devcontainers-main@sha256:8679bb3839c5f7ea19e54fec80c49bb5a0d3fa07652479b40b746ed2bcb207af\"\n}\nThe production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.14.0. It already provides renv-cache. Adding a second copy to the same image is unnecessary."
+    "text": "Choose an image\n\n\n\nUse\nImage and runtime\nVerification\n\n\n\n\nProduction\ndevcontainers-main:v1.18.0 with R 4.6.2 and Bioconductor 3.24\nBuild · CLI checks\n\n\nCompatibility testing\ndevcontainers-r-4.0.0:v1.1.0 with R 4.0.0\nTest image build\n\n\n\nBoth images use the ghcr.io/miguelrodo/ prefix. The r-latest branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.\n{\n  \"image\": \"ghcr.io/miguelrodo/devcontainers-main@sha256:c538c77743c9192ad1dc38f78b3604af7b3649da86d62bfa6faf0f3ba65e483a\"\n}\nThe production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.15.0. It already provides renv-cache. Adding a second copy to the same image is unnecessary."
   },
   {
     "objectID": "index.html#r-console",
     "href": "index.html#r-console",
     "title": "R and Bioconductor images",
     "section": "R console",
-    "text": "R console\nThe production image includes arf 0.7.2. VS Code uses arf for its R terminal with bracketed paste enabled. The Dev Container runs setupmjr r once at creation to disable automatic bracket and quote pairing in a new arf profile. It preserves existing profiles. Projects can set their own editor preferences.\nWhen running the image directly with Docker or Apptainer, the Dev Container creation hook does not run. In a writable home directory, run the same setup manually if desired.\nsetupmjr r\narf config check\narf\nLint rules are optional. See R setup with arf."
+    "text": "R console\nThe production image includes arf 0.7.2. VS Code uses arf for its R terminal with bracketed paste enabled. The Dev Container runs setupmjr r once at creation to disable automatic bracket and quote pairing in a new arf profile. It preserves existing profiles. Projects can set their own editor preferences.\nWhen running the image directly with Docker or Apptainer, the Dev Container creation hook does not run. In a writable home directory, run the same setup manually if desired.\nsetupmjr r\narf config check\narf\nThe creation hook also writes ~/.lintr if absent. The default rules disable object name and length checks while keeping other linters enabled. Install lintr in the project to run checks. For manual setup without lint settings, run setupmjr r --not-lintr. See R setup with arf."
   },
   {
     "objectID": "index.html#restore-a-project",
