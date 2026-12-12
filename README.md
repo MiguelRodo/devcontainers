@@ -17,7 +17,7 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 
 ```json
 {
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.17.0",
+  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.18.0",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -29,7 +29,7 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 }
 ```
 
-This works with both VS Code and [Positron](https://github.com/posit-dev/positron). In VS Code the R extension uses arf with bracketed paste. The image runs `setupmjr r` when the Dev Container is created and keeps existing arf settings. See the [R console guide](https://miguelrodo.github.io/devcontainers/#r-console).
+This works with both VS Code and [Positron](https://github.com/posit-dev/positron). In VS Code the R extension uses arf with bracketed paste. On creation, the Dev Container runs `setupmjr r` to configure arf and lintr. Existing settings are preserved. See the [R console guide](https://miguelrodo.github.io/devcontainers/#r-console).
 
 Use `main` for current R and Bioconductor. The `r-4.0.0` and `r-latest` branches are compatibility test images. The production image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
 
