@@ -9,7 +9,11 @@ page is not an R repository. Configure a reviewed catalogue separately.
 
 ### Rebuild with an approved release catalogue
 
-Leave `RENVVV_RELEASE_CATALOGUE` empty to disable release downloads. Only
+Adding reviewed locks enables image prewarming even when
+`RENVVV_RELEASE_CATALOGUE` is empty. In that case only the ordinary
+upstream and configured R repositories are used. With neither additional
+locks nor a catalogue the existing smoke build runs unchanged. Set
+`RENVVV_PROVIDER_PROFILE=none` to skip this optional step entirely. Only
 use a trusted, public schema-1 JSON catalogue. Never provide a token in a
 build argument. For local review, put a catalogue at
 `.devcontainer/releases.json` and set the variable to
@@ -18,7 +22,7 @@ build argument. For local review, put a catalogue at
 1. Copy each matching reviewed lock to `.devcontainer/locks/<name>/renv.lock`.
    Include only locks for this image's R patch and Bioconductor release.
    Anything installed in a published image needs redistribution review.
-2. Supply the catalogue and rebuild the single project configuration.
+2. For release assets, supply the catalogue and rebuild the single project configuration.
 
    ```sh
    export RENVVV_RELEASE_CATALOGUE=/inputs/releases.json
@@ -52,3 +56,28 @@ Rebuild with `RENVVV_PROVIDER_PROFILE=none` to disable optional providers.
 
 See the [disposable consumer example](https://github.com/SATVILab/devcontainers/tree/main/approved-binaries)
 for an offline check with an isolated native fixture.
+
+### Remote lockfiles without a Dockerfile
+
+The planned `r-packages` Feature v1 will also support an image and one
+`devcontainer.json` with remote inputs. Wait for its release before using
+this example. Replace the sample repository, commit and path with a
+public lockfile matching the selected image.
+
+```json
+{
+  "image": "bioconductor/bioconductor_docker:RELEASE_3_24@sha256:4d674c1916aecfe940d95a8135fa67f2529aa431364fb3b7ff2d23a52a8ed363",
+  "features": {
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1": {
+      "repositories": "owner/project@0123456789abcdef0123456789abcdef01234567:analysis/renv.lock",
+      "relaxedPrewarm": false
+    }
+  }
+}
+```
+
+Use comma-separated `owner/repo[@40hex][:path/to/renv.lock]` entries.
+Omitting the path selects the root `renv.lock`. Omitting the commit uses
+HEAD, which can change. The example requests exact warming only. To enable
+reviewed GitHub assets, also set the optional `releaseCatalogue` Feature
+option to a trusted public HTTPS catalogue URL.

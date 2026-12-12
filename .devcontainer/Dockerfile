@@ -12,7 +12,9 @@ ENV RENVVV_PROVIDER_PROFILE=${RENVVV_PROVIDER_PROFILE} \
     RENVVV_PROVIDER_URLS=${RENVVV_PROVIDER_URLS}
 RUN --mount=type=bind,target=/inputs --mount=type=tmpfs,target=/tmp \
     set -eu; \
-    if [ "$RENVVV_PROVIDER_PROFILE" != none ] && [ -n "$RENVVV_RELEASE_CATALOGUE" ]; then \
+    set -- /inputs/locks/*/renv.lock; \
+    if [ "$RENVVV_PROVIDER_PROFILE" != none ] && \
+       { [ -n "$RENVVV_RELEASE_CATALOGUE" ] || [ -f "$1" ]; }; then \
       export R_LIBS_USER=/tmp/tools RENV_PATHS_ROOT=/tmp/renv; \
       mkdir -p "$R_LIBS_USER" /renv/cache; \
       Rscript --vanilla /inputs/install-tools.R; \
