@@ -8,7 +8,7 @@ Semantically versioned, pre-built [dev containers](https://containers.dev/) inte
 
 | Branch | Description | Image |
 |--------|-------------|-------|
-| `main` | Production R 4.6.2, Bioconductor 3.24, Quarto and renv-cache 1.18.0 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
+| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and renv-cache 1.18.1 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
 | `<name>` | Branch name describes the container (e.g. `python`) | `ghcr.io/miguelrodo/devcontainers-<name>:<tag>` |
 
 ## How to use
@@ -17,7 +17,7 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 
 ```json
 {
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.16.0",
+  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.17.0",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -29,7 +29,7 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 }
 ```
 
-This works with both VS Code and [Positron](https://github.com/posit-dev/positron).
+This works with both VS Code and [Positron](https://github.com/posit-dev/positron). In VS Code the R extension uses arf with bracketed paste. The image runs `setupmjr r` when the Dev Container is created and keeps existing arf settings. See the [R console guide](https://miguelrodo.github.io/devcontainers/#r-console).
 
 Use `main` for current R and Bioconductor. The `r-4.0.0` and `r-latest` branches are compatibility test images. The production image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
 
