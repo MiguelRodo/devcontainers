@@ -50,6 +50,13 @@ Rscript -e 'p <- renv::paths$lockfile(project = getwd()); print(p); stopifnot(fi
   renv-cache-restore --restore
 ```
 
+The pinned v1.18.0 image uses the exact CLI shown above. The
+[`--development` workflow](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html)
+requires an image with a newer Feature, such as 1.19.1. That workflow
+can accept compatible upgrades. Review missing packages, failures and
+version differences before analysis. Preserve the lockfile and use a
+clean library for an exact reproduction.
+
 The image contains a small verification fixture. It does not include every project's dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version.
 
 ## Keep the runtime writable
@@ -61,6 +68,9 @@ The image contains a small verification fixture. It does not include every proje
 | `/renv/runtime/library` | Project libraries with links to the caches |
 | `/renv/runtime/state` and `/renv/runtime/sandbox` | Writable renv state and sandbox |
 
-For persistence across rebuilds, mount a private volume at `/renv/runtime` that the development user can write to. Keep the project's activation files too. Use separate storage for incompatible R or system library builds.
+With Docker, including Docker from WSL, a named volume survives a rebuild
+on the same host until deleted. A new machine or codespace needs its own
+cache. Keep the mount in the same project configuration and leave
+`/renv/cache` visible. For persistence across rebuilds, mount a private volume at `/renv/runtime` that the development user can write to. Keep the project's activation files too. Use separate storage for incompatible R or system library builds.
 
 To check offline readiness, restore into a fresh runtime with networking disabled. Reopen the same project with the same runtime, run `renv::status()` and exercise a compiled dependency. See [renvvv provisioning](https://miguelrodo.github.io/renvvv/articles/provisioning.html) and [Apptainer runtime storage](https://miguelrodo.github.io/apptainermjr/).
