@@ -1,5 +1,7 @@
 # devcontainers
 
+[Read the devcontainers guide](https://miguelrodo.github.io/devcontainers/).
+
 Semantically versioned, pre-built [dev containers](https://containers.dev/) intended to be used as the base for other project devcontainers.
 
 ## Available containers

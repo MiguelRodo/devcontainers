@@ -1,0 +1,46 @@
+---
+title: "R and Bioconductor images"
+---
+
+Use the **main** image for R and Bioconductor projects. The [comp template](https://miguelrodo.github.io/comp/) includes the editor configuration. To add just the base image to an existing project, put this in `.devcontainer/devcontainer.json` and rebuild.
+
+```json
+{
+  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.16.0"
+}
+```
+
+## Choose an image
+
+| Use | Image and runtime | Verification |
+| --- | --- | --- |
+| Production | `devcontainers-main:v1.16.0` with R 4.6.2 and Bioconductor 3.24 | [Build](https://github.com/MiguelRodo/devcontainers/actions/runs/48940990528) · [CLI checks](https://github.com/MiguelRodo/devcontainers/actions/runs/48941345413) |
+| Compatibility testing | `devcontainers-r-4.0.0:v1.1.0` with R 4.0.0 | [Test image build](https://github.com/MiguelRodo/devcontainers/actions/runs/48940447328) |
+
+Both images use the `ghcr.io/miguelrodo/` prefix. The `r-latest` branch is also for testing. For reproducible builds, record the tag and digest you tested.
+
+The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.0, repos 2.9.0 and setupmjr 0.12.6. It already provides [renv-cache](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html). Adding a second copy to the same image is unnecessary.
+
+## Restore a project
+
+Open a terminal inside the container, change to the project root and select the intended renv profile. Check the lockfile first. A missing lock can result in a successful exit without a restore.
+
+```sh
+Rscript -e 'p <- renv::paths$lockfile(project = getwd()); print(p); stopifnot(file.exists(p))' &&
+  renv-cache-restore --restore
+```
+
+The image contains a small verification fixture. It does not include every project's dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version.
+
+## Keep the runtime writable
+
+| Location | Role |
+| --- | --- |
+| `/renv/cache` | Baked packages shared by projects in this image |
+| `/renv/runtime/cache` | Packages added during use |
+| `/renv/runtime/library` | Project libraries with links to the caches |
+| `/renv/runtime/state` and `/renv/runtime/sandbox` | Writable renv state and sandbox |
+
+For persistence across rebuilds, mount a private volume at `/renv/runtime` that the development user can write to. Keep the project's activation files too. Use separate storage for incompatible R or system library builds.
+
+To check offline readiness, restore into a fresh runtime with networking disabled. Reopen the same project with the same runtime, run `renv::status()` and exercise a compiled dependency. See [renvvv provisioning](https://miguelrodo.github.io/renvvv/articles/provisioning.html) and [Apptainer runtime storage](https://miguelrodo.github.io/apptainermjr/).
