@@ -162,6 +162,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
    
   <ul>
   <li><a href="#choose-an-image" id="toc-choose-an-image" class="nav-link active" data-scroll-target="#choose-an-image">Choose an image</a></li>
+  <li><a href="#r-console" id="toc-r-console" class="nav-link" data-scroll-target="#r-console">R console</a></li>
   <li><a href="#restore-a-project" id="toc-restore-a-project" class="nav-link" data-scroll-target="#restore-a-project">Restore a project</a></li>
   <li><a href="#keep-the-runtime-writable" id="toc-keep-the-runtime-writable" class="nav-link" data-scroll-target="#keep-the-runtime-writable">Keep the runtime writable</a></li>
   </ul>
@@ -191,7 +192,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <p>Use the <strong>main</strong> image for R and Bioconductor projects. The <a href="https://miguelrodo.github.io/comp/">comp template</a> includes the editor configuration. To add just the base image to an existing project, put this in <code>.devcontainer/devcontainer.json</code> and rebuild.</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main:v1.16.0"</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main:v1.17.0"</span></span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <section id="choose-an-image" class="level2">
 <h2 class="anchored" data-anchor-id="choose-an-image">Choose an image</h2>
@@ -206,8 +207,8 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <tbody>
 <tr class="odd">
 <td>Production</td>
-<td><code>devcontainers-main:v1.16.0</code> with R 4.6.2 and Bioconductor 3.24</td>
-<td><a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48940990528">Build</a> · <a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48941345413">CLI checks</a></td>
+<td><code>devcontainers-main:v1.17.0</code> with R 4.6.2 and Bioconductor 3.24</td>
+<td><a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48952831375">Build</a> · <a href="https://github.com/MiguelRodo/devcontainers/actions/runs/48953180375">CLI checks</a></td>
 </tr>
 <tr class="even">
 <td>Compatibility testing</td>
@@ -216,14 +217,26 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </tr>
 </tbody>
 </table>
-<p>Both images use the <code>ghcr.io/miguelrodo/</code> prefix. The <code>r-latest</code> branch is also for testing. For reproducible builds, record the tag and digest you tested.</p>
-<p>The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.0, repos 2.9.0 and setupmjr 0.12.6. It already provides <a href="https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html">renv-cache</a>. Adding a second copy to the same image is unnecessary.</p>
+<p>Both images use the <code>ghcr.io/miguelrodo/</code> prefix. The <code>r-latest</code> branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode json code-with-copy"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"image"</span><span class="fu">:</span> <span class="st">"ghcr.io/miguelrodo/devcontainers-main@sha256:8679bb3839c5f7ea19e54fec80c49bb5a0d3fa07652479b40b746ed2bcb207af"</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>The production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.1, repos 2.10.0 and setupmjr 0.14.0. It already provides <a href="https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html">renv-cache</a>. Adding a second copy to the same image is unnecessary.</p>
+</section>
+<section id="r-console" class="level2">
+<h2 class="anchored" data-anchor-id="r-console">R console</h2>
+<p>The production image includes arf 0.7.2. VS Code uses <code>arf</code> for its R terminal with bracketed paste enabled. The Dev Container runs <code>setupmjr r</code> once at creation to disable automatic bracket and quote pairing in a new arf profile. It preserves existing profiles. Projects can set their own editor preferences.</p>
+<p>When running the image directly with Docker or Apptainer, the Dev Container creation hook does not run. In a writable home directory, run the same setup manually if desired.</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">setupmjr</span> r</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">arf</span> config check</span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="ex">arf</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Lint rules are optional. See <a href="https://miguelrodo.github.io/setupmjr/r.html">R setup with arf</a>.</p>
 </section>
 <section id="restore-a-project" class="level2">
 <h2 class="anchored" data-anchor-id="restore-a-project">Restore a project</h2>
 <p>Open a terminal inside the container, change to the project root and select the intended renv profile. Check the lockfile first. A missing lock can result in a successful exit without a restore.</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'p &lt;- renv::paths$lockfile(project = getwd()); print(p); stopifnot(file.exists(p))'</span> <span class="kw">&amp;&amp;</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">renv-cache-restore</span> <span class="at">--restore</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode sh code-with-copy"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> <span class="at">-e</span> <span class="st">'p &lt;- renv::paths$lockfile(project = getwd()); print(p); stopifnot(file.exists(p))'</span> <span class="kw">&amp;&amp;</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="ex">renv-cache-restore</span> <span class="at">--restore</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>The image contains a small verification fixture. It does not include every project’s dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version.</p>
 </section>
 <section id="keep-the-runtime-writable" class="level2">
