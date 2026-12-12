@@ -62,6 +62,7 @@ jobs:
           docker run --rm --network none --user rstudio --entrypoint /bin/bash -i \
             local/devcontainers-offline-check:ci -s <<'SMOKE'
           set -euo pipefail
+          setupmjr --version | grep -Fx "setupmjr version 0.12.6"
           work=$(mktemp -d)
           cd "$work"
           export R_LIBS_USER="$work/r-library"
@@ -72,6 +73,7 @@ jobs:
           mkdir -p "$R_LIBS_USER" "$work/cache"
           fixture=/usr/local/share/renv-cache/lockfiles/apptainer-smoke/renv.lock
           cp "$fixture" renv.lock
+          export RENV_CONFIG_CONNECT_TIMEOUT=2 RENV_CONFIG_CONNECT_RETRY=1
           renv-cache-restore --restore
           Rscript -e '
             lock <- renv::lockfile_read("renv.lock")
@@ -83,6 +85,8 @@ jobs:
               nzchar(digest::digest("apptainer smoke"))
             )
           '
+          # Launch R again with the same library and check the compiled package.
+          Rscript -e 'stopifnot(startsWith(normalizePath(find.package("digest")), "/renv/cache/"), nzchar(digest::digest(1)))'
           cmp "$fixture" renv.lock
           SMOKE
 

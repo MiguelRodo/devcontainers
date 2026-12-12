@@ -12,7 +12,7 @@
       "installSsl": false
     },
     "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
-    "ghcr.io/MiguelRodo/DevContainerFeatures/utils:1.2.2": {},
+    "ghcr.io/MiguelRodo/DevContainerFeatures/utils:1.2.2": { "setupmjrVersion": "0.12.6" },
     "ghcr.io/rocker-org/devcontainer-features/apt-packages:1": {
       "packages": "xvfb,vim,libcurl4-openssl-dev,libsecret-1-dev,jq,qpdf"
     },
