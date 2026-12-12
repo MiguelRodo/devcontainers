@@ -1,0 +1,30 @@
+[
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "R and Bioconductor images",
+    "section": "",
+    "text": "Use the main image for R and Bioconductor projects. The comp template includes the editor configuration. To add just the base image to an existing project, put this in .devcontainer/devcontainer.json and rebuild."
+  },
+  {
+    "objectID": "index.html#choose-an-image",
+    "href": "index.html#choose-an-image",
+    "title": "R and Bioconductor images",
+    "section": "Choose an image",
+    "text": "Choose an image\n\n\n\nUse\nImage and runtime\nVerification\n\n\n\n\nProduction\ndevcontainers-main:v1.16.0 with R 4.6.2 and Bioconductor 3.24\nBuild · CLI checks\n\n\nCompatibility testing\ndevcontainers-r-4.0.0:v1.1.0 with R 4.0.0\nTest image build\n\n\n\nBoth images use the ghcr.io/miguelrodo/ prefix. The r-latest branch is also for testing. For reproducible builds, record the tag and digest you tested.\nThe production image includes Quarto, renv 1.3.1, renvvv 0.9.0, renv-cache 1.18.0, repos 2.9.0 and setupmjr 0.12.6. It already provides renv-cache. Adding a second copy to the same image is unnecessary."
+  },
+  {
+    "objectID": "index.html#restore-a-project",
+    "href": "index.html#restore-a-project",
+    "title": "R and Bioconductor images",
+    "section": "Restore a project",
+    "text": "Restore a project\nOpen a terminal inside the container, change to the project root and select the intended renv profile. Check the lockfile first. A missing lock can result in a successful exit without a restore.\nRscript -e 'p &lt;- renv::paths$lockfile(project = getwd()); print(p); stopifnot(file.exists(p))' &&\n  renv-cache-restore --restore\nThe image contains a small verification fixture. It does not include every project’s dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version."
+  },
+  {
+    "objectID": "index.html#keep-the-runtime-writable",
+    "href": "index.html#keep-the-runtime-writable",
+    "title": "R and Bioconductor images",
+    "section": "Keep the runtime writable",
+    "text": "Keep the runtime writable\n\n\n\n\n\n\n\nLocation\nRole\n\n\n\n\n/renv/cache\nBaked packages shared by projects in this image\n\n\n/renv/runtime/cache\nPackages added during use\n\n\n/renv/runtime/library\nProject libraries with links to the caches\n\n\n/renv/runtime/state and /renv/runtime/sandbox\nWritable renv state and sandbox\n\n\n\nFor persistence across rebuilds, mount a private volume at /renv/runtime that the development user can write to. Keep the project’s activation files too. Use separate storage for incompatible R or system library builds.\nTo check offline readiness, restore into a fresh runtime with networking disabled. Reopen the same project with the same runtime, run renv::status() and exercise a compiled dependency. See renvvv provisioning and Apptainer runtime storage."
+  }
+]
