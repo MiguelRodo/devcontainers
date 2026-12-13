@@ -21,7 +21,7 @@ This repository publishes simple, reusable dev container images. It also hosts e
 ## Testing branches
 
 - Testing branches may add whatever is reasonably needed: Dockerfiles, development dependency versions, local Features, fixtures, scripts and specialised workflows.
-- They must never publish under ordinary image names or tags. Publish only through a manual workflow run with `target_branch` set to the testing branch, giving `devcontainers-testing-<topic>`. Do not push release tags from a testing branch, because tag builds publish to the `main` image name. Do not mirror testing images into ordinary packages.
+- They must never publish under ordinary image names or tags. Publish only through a manual workflow run with `target_branch` set to the testing branch, giving `devcontainers-testing-<topic>`. Keep testing branches on manual dispatch only. Release tags are reserved for production images. Do not mirror testing images into ordinary packages.
 
 ## R and Bioconductor images
 
