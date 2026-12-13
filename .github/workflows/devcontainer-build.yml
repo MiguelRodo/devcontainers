@@ -4,10 +4,6 @@ on:
   pull_request:
     branches: [main]
     paths: [".devcontainer/**", ".github/engine-probe.R", ".github/workflows/devcontainer-build.yml"]
-  push:
-    tags:
-      - 'v*'
-      - '*-v*'
   workflow_dispatch:
     inputs:
       target_branch: 
