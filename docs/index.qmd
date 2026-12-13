@@ -17,7 +17,7 @@ Use the **main** image for R and Bioconductor projects. The [comp template](http
 | Production | `devcontainers-main:v1.18.0` with R 4.6.2 and Bioconductor 3.24 | [Build](https://github.com/MiguelRodo/devcontainers/actions/runs/48955106593) · [CLI checks](https://github.com/MiguelRodo/devcontainers/actions/runs/48955413128) |
 | Compatibility testing | `devcontainers-r-4.0.0:v1.1.0` with R 4.0.0 | [Test image build](https://github.com/MiguelRodo/devcontainers/actions/runs/48940447328) |
 
-Both images use the `ghcr.io/miguelrodo/` prefix. The `r-latest` branch is also for testing. To pin this production build exactly, use the verified digest in your Dev Container configuration.
+Both images use the `ghcr.io/miguelrodo/` prefix. The `r-4.0.0` and `r-latest` test images are frozen. Their experimental work continues on the `testing-r-4.0.0-apptainer` and `testing-r-latest-apptainer` branches. To pin this production build exactly, use the verified digest in your Dev Container configuration.
 
 ```json
 {
