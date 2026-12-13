@@ -1,47 +1,16 @@
-# devcontainers
+# projcli development image
 
-Semantically versioned, pre-built [dev containers](https://containers.dev/) intended to be used as the base for other project devcontainers.
+Use `ghcr.io/miguelrodo/devcontainers-projcli:<version>@sha256:<digest>` in `.devcontainer/devcontainer.json`. Publish from `projcli` with a new `projcli-vX.Y.Z` tag or manual dispatch.
 
-## Available containers
+Use **Pre-build Dev Container** with the intended `target_branch` and either an exact new version or a bump. The workflow reads previous versions from GHCR. Manual and tag builds share one publication queue.
 
-| Branch | Description | Image |
-|--------|-------------|-------|
-| `main` | Default R-focused container (BioConductor base, Quarto, renv) | `ghcr.io/miguelrodo/devcontainers:<tag>` |
-| `<name>` | Branch name describes the container (e.g. `python`) | `ghcr.io/miguelrodo/devcontainers-<name>:<tag>` |
+A tag such as `v1.2.3` targets `main`. The tag `python-v1.2.3` targets the `python` branch and publishes `devcontainers-python:v1.2.3`. The tagged commit must be on the target branch. Use this only on branches with the v4 workflow. Keep experiments on manual dispatch and preserve historical tags.
 
-## How to use
+Only a full release can advance `latest` or a shorter version tag. For reproducibility record the exact image digest, rebuild with that digest and check startup. To roll back, restore the previous digest and rebuild using compatible runtime storage.
 
-Add a `.devcontainer/devcontainer.json` to your project referencing the desired image. For example:
-
-```json
-{
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.3.0",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "quarto.quarto",
-        "mathematic.vscode-pdf"
-      ]
-    }
-  }
-}
-```
-
-This works with both VS Code and [Positron](https://github.com/posit-dev/positron).
-
-## Adding or updating a container
-
-Images are built and stored in this repository's GitHub Container Registry using the [`MiguelRodo/actions/prebuild-devcontainer`](https://github.com/MiguelRodo/actions) GitHub Action. A new image is built and published whenever a tag is pushed.
-
-- **Default (`main`) container:** push a tag matching `v*` (e.g. `v1.0.1`). Always increment the version.
-- **New container:** create a branch whose name reflects the container's purpose (e.g. `python`), then push a tag matching `<branch>-v*` (e.g. `python-v1.0.0`).
-
-## License
-
-[MIT](LICENSE) © Miguel Julio Rodo
 ## projcli development and diagnostic variant
 
-The long-lived `projcli` branch defines this variant. It reuses main's
+The long-lived `projcli` branch defines this variant. It uses its own
 `bioconductor/bioconductor_docker:RELEASE_3_23` base, non-root `rstudio` user,
 common-utils/build-info and Rocker apt/Quarto features. It adds stable Rust via
 checksum-verified rustup, C/C++ build tools, Python 3/venv, knitr/rmarkdown and
@@ -79,15 +48,6 @@ source is installed or modified. See projcli diagnostic commit
 
 ### Publication and updates
 
-Independent review and green exact-head smoke CI precede merge/publication.
-Use the existing **Pre-build Dev Container** workflow, selecting workflow ref
-`projcli`, `target_branch=projcli`, and initial `version=v1.0.0`. Future builds
-use its existing version/bump inputs, never reuse a published version. The
-established action publishes `ghcr.io/miguelrodo/devcontainers-projcli:v1.0.0`
-and its usual aliases, using only the existing `GITHUB_TOKEN` secret reference.
-Do not use an unqualified tag push: the existing workflow's tag fallback names
-the main image; explicit branch dispatch removes that ambiguity.
-
 Dependabot must run from default-branch configuration with a `target-branch:
 projcli` entry for this variant. Its monthly update PRs target the long-lived
 branch and run the same smoke checks; approved updates receive a new image
@@ -102,12 +62,6 @@ published image with this smoke, and pin `image:tag@sha256:...` in projcli's
 `.devcontainer/devcontainer.json`. A review-only candidate reference is not yet
 a published image or a locally verified devcontainer. No local Docker startup,
 Codex authentication, image visibility or repository setting changes are implied.
-
-Ponytail full-mode review: reused the existing base, features, publication action
-and Dependabot. Rejected the standard Rust feature's extra permissions; kept
-one stdlib smoke instead of importing the broad unmerged path diagnostic.
-Payload checks prevent render exit codes or PDF headers from masking missing
-images. No production source, path contract or existing R package changes.
 
 The smoke's `workflow_dispatch` is also registered on the default branch by
 PR12. It checks out the reviewed long-lived `projcli` branch; supplying its
@@ -124,3 +78,7 @@ Recorded versions included Rust/Cargo 1.99.1 stable, Python 3.12.3, R 4.6.1,
 knitr 1.52, rmarkdown 2.32, Quarto 1.10.19, Pandoc 3.10 and TinyTeX v2026.10.
 Later exact-head checks are required for subsequent changes. This was a
 nonpublishing runner build; it supplies no registry digest or local editor claim.
+
+## License
+
+[MIT](LICENSE) © Miguel Julio Rodo
