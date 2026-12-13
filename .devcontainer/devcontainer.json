@@ -14,6 +14,6 @@
       "installTools": "true",
       "golangciLintVersion": "2.13.1"
     },
-    "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.0": {}
+    "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {}
   }
 }
