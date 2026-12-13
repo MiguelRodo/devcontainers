@@ -3,13 +3,6 @@ name: 'Pre-build Dev Container'
 on:
   pull_request:
     branches: [r-4.0.0, r-latest]
-  push:
-    branches: [r-4.0.0, r-latest]
-    tags:
-      - 'v*'
-      - '*-v*'
-    paths:
-      - .devcontainer/image-version
   workflow_dispatch:
     inputs:
       target_branch:
