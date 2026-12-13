@@ -31,3 +31,7 @@ This repository publishes simple, reusable dev container images. It also hosts e
 ## Documentation and release
 
 - Keep the README and `docs/index.qmd` aligned with published tags and digests. Run `quarto render docs` after website edits. Use the release workflow for publication.
+
+## Coding and review
+
+For coding and code review, read `.agents/skills/ponytail/SKILL.md` and use full mode by default. Use ultra only when explicitly requested. Repository-specific requirements for correctness, reproducibility, security and validation take precedence.
