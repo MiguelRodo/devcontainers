@@ -3,13 +3,6 @@ name: 'Pre-build Dev Container'
 on:
   pull_request:
     branches: [r-4.0.0, r-latest]
-  push:
-    branches: [r-4.0.0, r-latest]
-    tags:
-      - 'v*'
-      - '*-v*'
-    paths:
-      - .devcontainer/image-version
   workflow_dispatch:
     inputs:
       target_branch:
@@ -115,7 +108,6 @@ jobs:
 
       - name: Run Dev Container Prebuild
         id: prebuild
-        continue-on-error: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r40-3c142bd' }}
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -125,8 +117,8 @@ jobs:
           no_cache: ${{ inputs.no_cache || 'false' }}
           inject_build_info: 'false'
 
-      - name: Verify and publish the public HPC test reference
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r40-3c142bd'
+      - name: Verify the published HPC test image
+        if: github.event_name == 'workflow_dispatch' && inputs.target_branch == github.ref_name
         shell: bash
         env:
           BUILT_IMAGE: ${{ steps.prebuild.outputs.image_ref }}
@@ -135,22 +127,15 @@ jobs:
           feature=$(git rev-parse HEAD:.devcontainer/features/dcf)
           test "$feature" = 3c142bd79654f6006caf5c88f8b2d840731d3c3c
           test "$(git -C .devcontainer/features/dcf rev-parse HEAD)" = "$feature"
-          # If publishing the isolated package is denied, the prebuild has still
-          # left a candidate locally. Verify all of it before the public push.
-          if [[ -z "$BUILT_IMAGE" ]]; then
-            test "${IMAGE_NAME:-}" = ghcr.io/miguelrodo/devcontainers-hpc-unified-r40-3c142bd
-            test "${IMAGE_TAG:-}" = v1.0.0
-            BUILT_IMAGE="$IMAGE_NAME:$IMAGE_TAG"
-          fi
+          # Test images stay in their own package. Never fall back to an ordinary one.
+          [[ "$BUILT_IMAGE" =~ ^ghcr\.io/miguelrodo/devcontainers-(testing|hpc-unified)-[^:]+:v[0-9.]+$ ]]
           test "$(docker image inspect "$BUILT_IMAGE" --format '{{index .Config.Labels "io.miguelrodo.dcf.revision"}}')" = "$feature"
           docker run --rm --network none --read-only --tmpfs /tmp:rw,exec,mode=1777 \
             --tmpfs /opt/unified-fixture/repo:ro --user rstudio --entrypoint /usr/local/bin/verify-hpc-image \
             "$BUILT_IMAGE" 4.0.0 1.0.0 praise
 
-          public_repo=ghcr.io/miguelrodo/devcontainers-r-4.0.0
-          public_ref="$public_repo:hpc-unified-${feature:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-          docker tag "$BUILT_IMAGE" "$public_ref"
-          docker push "$public_ref"
+          public_repo=${BUILT_IMAGE%:*}
+          public_ref=$BUILT_IMAGE
           anonymous=$(mktemp -d)
           printf '%s\n' '{}' > "$anonymous/config.json"
           manifest=$(DOCKER_CONFIG="$anonymous" docker buildx imagetools inspect "$public_ref" --format '{{json .Manifest}}')
