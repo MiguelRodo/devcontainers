@@ -8,7 +8,7 @@ Semantically versioned, pre-built [dev containers](https://containers.dev/) inte
 
 | Branch | Description | Image |
 |--------|-------------|-------|
-| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and renv-cache 1.18.1 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
+| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and renv-cache 1.19.1 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
 | `go-dev`, `projcli`, `projects`, `repos` | Other ordinary containers, named for their purpose | `ghcr.io/miguelrodo/devcontainers-<branch>:<tag>` |
 | `testing-*` | Experimental configurations and dependency development. Not for production use | `ghcr.io/miguelrodo/devcontainers-testing-<name>:<tag>` |
 
@@ -20,7 +20,7 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 
 ```json
 {
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.18.0",
+  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.19.0",
   "customizations": {
     "vscode": {
       "extensions": [
@@ -35,6 +35,10 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 This works with both VS Code and [Positron](https://github.com/posit-dev/positron). In VS Code the R extension uses arf with bracketed paste. On creation, the Dev Container runs `setupmjr r` to configure arf and lintr. Existing settings are preserved. See the [R console guide](https://miguelrodo.github.io/devcontainers/#r-console).
 
 Use `main` for current R and Bioconductor. The production image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
+
+## Verify this image
+
+Use `ghcr.io/miguelrodo/devcontainers-main@sha256:615ab3d212b00977847d3703068eb3187f97416113fc6a3a4f35df0420e939ff` to reproduce `v1.19.0` from the [published build](https://github.com/MiguelRodo/devcontainers/actions/runs/49088214062). Review the [startup checks](https://github.com/MiguelRodo/devcontainers/actions/runs/49088558312) before updating a project.
 
 ## Adding or updating a container
 
