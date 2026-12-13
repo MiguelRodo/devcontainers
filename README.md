@@ -1,6 +1,6 @@
 # projcli development image
 
-Use `ghcr.io/miguelrodo/devcontainers-projcli:<version>@sha256:<digest>` in `.devcontainer/devcontainer.json`. Publish from `projcli` with a new `projcli-vX.Y.Z` tag or manual dispatch.
+For release `v1.1.0`, use `ghcr.io/miguelrodo/devcontainers-projcli@sha256:d1d2ac07c8ff60cd1e84f28d10b9557f091ff28940af41b6aae6e61f523b5af1` in `.devcontainer/devcontainer.json`. Publish from `projcli` with a new `projcli-vX.Y.Z` tag or manual dispatch.
 
 Use **Pre-build Dev Container** with the intended `target_branch` and either an exact new version or a bump. The workflow reads previous versions from GHCR. Manual and tag builds share one publication queue.
 
