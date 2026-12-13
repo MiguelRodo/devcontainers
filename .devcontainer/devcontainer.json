@@ -8,7 +8,8 @@
   "features": {
     // Includes pipx
     "ghcr.io/devcontainers/features/python:1": {
-      "installTools": true
+      "installTools": true,
+      "toolsToInstall": "flake8,autopep8,black,yapf,mypy,pydocstyle,pycodestyle,bandit,pipenv,virtualenv,pytest,pylint,huggingface_hub[cli]==0.36.0"
     },
     // For codespaces-auth tests
     "ghcr.io/devcontainers/features/github-cli:1": {},
@@ -17,9 +18,8 @@
     }
   },
   
-  // Install huggingface_hub and Go dependencies
+  // Download dependencies only in Go workspaces
   "postCreateCommand": {
-    "huggingface": "pipx install huggingface_hub || pipx upgrade huggingface_hub",
-    "go": "go mod download"
+    "go": "if [ -f go.mod ] || [ -f go.work ]; then go mod download; fi"
   }
 }

@@ -1,23 +1,25 @@
 name: 'Pre-build Dev Container'
 
 on:
+  pull_request:
+    branches: [repos]
   push:
     tags:
-      - 'v*'
-      - '*-v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - '**-v[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
-      target_branch: 
+      target_branch:
         description: 'Branch to check out and build'
         required: true
-        default: 'main'
+        default: 'repos'
         type: string
       bump_type:
         description: 'Version component to bump (major, minor, patch)'
         required: false
         type: choice
         options:
-          - ''
+          - none
           - patch
           - minor
           - major
@@ -27,26 +29,51 @@ on:
         type: string
 
 jobs:
+  smoke:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          imageName: local/devcontainers-repos
+          imageTag: ci
+          push: never
+          runCmd: huggingface-cli --help >/dev/null && go version
+      - name: Verify image tools offline
+        run: |
+          docker run --rm --network none --entrypoint /bin/bash -i local/devcontainers-repos:ci -s <<'SMOKE'
+          set -euo pipefail
+          go version
+          gh --version
+          SMOKE
+
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
+      group: prebuild-devcontainer
+      queue: max
     permissions:
-      contents: write
+      contents: read
       packages: write
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.target_branch }}
+          persist-credentials: false
+          ref: ${{ inputs.target_branch && format('refs/heads/{0}', inputs.target_branch) || github.sha }}
           fetch-depth: 0
 
       - name: Run Dev Container Prebuild
-        uses: MiguelRodo/actions/prebuild-devcontainer@v2
+        uses: MiguelRodo/actions/prebuild-devcontainer@c84c08fd2f70b83f1785ff2be43bee4e4627da9f # v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           target_branch: ${{ inputs.target_branch }}
-          bump_type: ${{ github.event.inputs.bump_type }}
+          bump_type: ${{ inputs.bump_type != 'none' && inputs.bump_type || '' }}
           version: ${{ github.event.inputs.version }}
