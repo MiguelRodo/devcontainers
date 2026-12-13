@@ -9,10 +9,10 @@ Semantically versioned, pre-built [dev containers](https://containers.dev/) inte
 | Branch | Description | Image |
 |--------|-------------|-------|
 | `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and renv-cache 1.18.1 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
-| `2026-mimosa-stan`, `go-dev`, `projcli`, `projects`, `repos` | Other ordinary containers, named for their purpose | `ghcr.io/miguelrodo/devcontainers-<branch>:<tag>` |
+| `go-dev`, `projcli`, `projects`, `repos` | Other ordinary containers, named for their purpose | `ghcr.io/miguelrodo/devcontainers-<branch>:<tag>` |
 | `testing-*` | Experimental configurations and dependency development. Not for production use | `ghcr.io/miguelrodo/devcontainers-testing-<name>:<tag>` |
 
-The `r-4.0.0`, `r-latest` and `hpc-unified-*` branches are frozen test branches kept for their published images and existing references. Their work continues on `testing-r-4.0.0-apptainer`, `testing-r-latest-apptainer` and `testing-hpc-unified-*`.
+The `2026-mimosa-stan` image is pinned for research. The `r-4.0.0`, `r-latest` and `hpc-unified-*` branches are frozen test branches kept for their published images and existing references. Their work continues on `testing-r-4.0.0-apptainer`, `testing-r-latest-apptainer` and `testing-hpc-unified-*`.
 
 ## How to use
 
@@ -38,11 +38,11 @@ Use `main` for current R and Bioconductor. The production image includes the ren
 
 ## Adding or updating a container
 
-Images are built and stored in this repository's GitHub Container Registry using the [`MiguelRodo/actions/prebuild-devcontainer`](https://github.com/MiguelRodo/actions) GitHub Action. A new image is built and published when a tag is pushed or the workflow is run manually.
+Use **Pre-build Dev Container** with the intended `target_branch` and either an exact new version or a bump. The workflow reads previous versions from GHCR. Manual and tag builds share one publication queue.
 
-- **Default (`main`) container:** push a tag matching `v*` (e.g. `v1.0.1`). Always increment the version.
-- **Other containers:** create a branch whose name reflects the container's purpose (e.g. `python`). Publish it by running the workflow manually with `target_branch` set to that branch. The image is named after `target_branch`. A tag push has no target branch and publishes to the `main` image name.
-- **Experiments:** use a `testing-<name>` branch and publish it only through a manual run with `target_branch` set to that branch. See [AGENTS.md](AGENTS.md).
+A tag such as `v1.2.3` targets `main`. The tag `python-v1.2.3` targets the `python` branch and publishes `devcontainers-python:v1.2.3`. The tagged commit must be on the target branch. Use this only on branches with the v4 workflow. Keep experiments on manual dispatch and preserve historical tags.
+
+Only a full release can advance `latest` or a shorter version tag. For reproducibility record the exact image digest, rebuild with that digest and check startup. To roll back, restore the previous digest and rebuild using compatible runtime storage.
 
 ## License
 
