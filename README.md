@@ -1,6 +1,6 @@
 # projects development image
 
-Use `ghcr.io/miguelrodo/devcontainers-projects:<version>@sha256:<digest>` in `.devcontainer/devcontainer.json`. Publish from `projects` with a new `projects-vX.Y.Z` tag or manual dispatch.
+For release `v1.1.0`, use `ghcr.io/miguelrodo/devcontainers-projects@sha256:114b054202dedb71dccad06bbd4337aae1cdf372010c4b4f47b79e9a0f8af34a` in `.devcontainer/devcontainer.json`. Publish from `projects` with a new `projects-vX.Y.Z` tag or manual dispatch.
 
 Use **Pre-build Dev Container** with the intended `target_branch` and either an exact new version or a bump. The workflow reads previous versions from GHCR. Manual and tag builds share one publication queue.
 
