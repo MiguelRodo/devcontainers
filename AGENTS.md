@@ -5,3 +5,7 @@
 - Keep one project configuration and one owner of R storage. Check the Feature version already baked into the image before documenting a command. Preserve the image cache, separate writable state for incompatible builds and keep lockfile updates explicit.
 - For image changes use the candidate checks in `.github/workflows/devcontainer-build.yml`, including a disconnected restore as the development user. Check versions and load a dependency. Distinguish the small smoke fixture from a complete project benchmark.
 - Keep the README and `docs/index.qmd` aligned with published tags. Run `quarto render docs` after website edits. Use the release workflow for publication.
+
+## Coding and review
+
+For coding and code review, read `.agents/skills/ponytail/SKILL.md` and use full mode by default. Use ultra only when explicitly requested. Repository-specific requirements for correctness, reproducibility, security and validation take precedence.
