@@ -3,21 +3,21 @@ name: 'Pre-build Dev Container'
 on:
   push:
     tags:
-      - 'v*'
-      - '*-v*'
+      - 'v[0-9]+.[0-9]+.[0-9]+*'
+      - '**-v[0-9]+.[0-9]+.[0-9]+*'
   workflow_dispatch:
     inputs:
-      target_branch: 
+      target_branch:
         description: 'Branch to check out and build'
         required: true
-        default: 'main'
+        default: 'projcli'
         type: string
       bump_type:
         description: 'Version component to bump (major, minor, patch)'
         required: false
         type: choice
         options:
-          - ''
+          - none
           - patch
           - minor
           - major
@@ -38,24 +38,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     concurrency:
-      group: ${{ github.workflow }}-${{ github.ref }}
-      cancel-in-progress: true
+      group: prebuild-devcontainer
+      queue: max
     permissions:
-      contents: write
+      contents: read
       packages: write
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ inputs.target_branch }}
+          persist-credentials: false
+          ref: ${{ inputs.target_branch && format('refs/heads/{0}', inputs.target_branch) || github.sha }}
           fetch-depth: 0
 
       - name: Run Dev Container Prebuild
-        uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
+        uses: MiguelRodo/actions/prebuild-devcontainer@c84c08fd2f70b83f1785ff2be43bee4e4627da9f # v4.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           target_branch: ${{ inputs.target_branch }}
-          bump_type: ${{ github.event.inputs.bump_type }}
+          bump_type: ${{ inputs.bump_type != 'none' && inputs.bump_type || '' }}
           version: ${{ github.event.inputs.version }}
           no_cache: ${{ github.event.inputs.no_cache }}
