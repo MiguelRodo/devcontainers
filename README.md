@@ -1,40 +1,12 @@
-# devcontainers
+# go-dev development image
 
-Semantically versioned, pre-built [dev containers](https://containers.dev/) intended to be used as the base for other project devcontainers.
+Use `ghcr.io/miguelrodo/devcontainers-go-dev:<version>@sha256:<digest>` in `.devcontainer/devcontainer.json`. Publish from `go-dev` with a new `go-dev-vX.Y.Z` tag or manual dispatch.
 
-## Available containers
+Use **Pre-build Dev Container** with the intended `target_branch` and either an exact new version or a bump. The workflow reads previous versions from GHCR. Manual and tag builds share one publication queue.
 
-| Branch | Description | Image |
-|--------|-------------|-------|
-| `main` | Default R-focused container (BioConductor base, Quarto, renv) | `ghcr.io/miguelrodo/devcontainers:<tag>` |
-| `<name>` | Branch name describes the container (e.g. `python`) | `ghcr.io/miguelrodo/devcontainers-<name>:<tag>` |
+A tag such as `v1.2.3` targets `main`. The tag `python-v1.2.3` targets the `python` branch and publishes `devcontainers-python:v1.2.3`. The tagged commit must be on the target branch. Use this only on branches with the v4 workflow. Keep experiments on manual dispatch and preserve historical tags.
 
-## How to use
-
-Add a `.devcontainer/devcontainer.json` to your project referencing the desired image. For example:
-
-```json
-{
-  "image": "ghcr.io/miguelrodo/devcontainers-main:v1.3.0",
-  "customizations": {
-    "vscode": {
-      "extensions": [
-        "quarto.quarto",
-        "mathematic.vscode-pdf"
-      ]
-    }
-  }
-}
-```
-
-This works with both VS Code and [Positron](https://github.com/posit-dev/positron).
-
-## Adding or updating a container
-
-Images are built and stored in this repository's GitHub Container Registry using the [`MiguelRodo/actions/prebuild-devcontainer`](https://github.com/MiguelRodo/actions) GitHub Action. A new image is built and published whenever a tag is pushed.
-
-- **Default (`main`) container:** push a tag matching `v*` (e.g. `v1.0.1`). Always increment the version.
-- **New container:** create a branch whose name reflects the container's purpose (e.g. `python`), then push a tag matching `<branch>-v*` (e.g. `python-v1.0.0`).
+Only a full release can advance `latest` or a shorter version tag. For reproducibility record the exact image digest, rebuild with that digest and check startup. To roll back, restore the previous digest and rebuild using compatible runtime storage.
 
 ## License
 
