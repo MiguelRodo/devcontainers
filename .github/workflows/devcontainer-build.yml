@@ -43,7 +43,7 @@ jobs:
           imageName: local/devcontainers-repos
           imageTag: ci
           push: never
-          runCmd: pipx list && go version
+          runCmd: huggingface-cli --help >/dev/null && go version
       - name: Verify image tools offline
         run: |
           docker run --rm --network none --entrypoint /bin/bash -i local/devcontainers-repos:ci -s <<'SMOKE'
