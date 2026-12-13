@@ -20,6 +20,6 @@
   // Install huggingface_hub and Go dependencies
   "postCreateCommand": {
     "huggingface": "pipx install huggingface_hub || pipx upgrade huggingface_hub",
-    "go": "go mod download"
+    "go": "if [ -f go.mod ] || [ -f go.work ]; then go mod download; fi"
   }
 }
