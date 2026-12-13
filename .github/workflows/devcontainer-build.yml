@@ -3,13 +3,6 @@ name: 'Pre-build Dev Container'
 on:
   pull_request:
     branches: [r-4.0.0, r-latest]
-  push:
-    branches: [r-4.0.0, r-latest]
-    tags:
-      - 'v*'
-      - '*-v*'
-    paths:
-      - .devcontainer/image-version
   workflow_dispatch:
     inputs:
       target_branch:
@@ -115,7 +108,6 @@ jobs:
 
       - name: Run Dev Container Prebuild
         id: prebuild
-        continue-on-error: ${{ github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r462-3c142bd' && inputs.target_branch == github.ref_name }}
         uses: MiguelRodo/actions/prebuild-devcontainer@bf850afe48d42ac221079cfede39021d0574c15a # v3.0.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -126,15 +118,14 @@ jobs:
           inject_build_info: 'false'
 
       - name: Verify the published HPC test image offline
-        if: github.event_name == 'workflow_dispatch' && github.ref_name == 'hpc-unified-r462-3c142bd' && inputs.target_branch == github.ref_name
+        if: github.event_name == 'workflow_dispatch' && inputs.target_branch == github.ref_name
         shell: bash
         env:
           BUILT_REF: ${{ steps.prebuild.outputs.image_ref }}
-          PUBLIC_IMAGE: ghcr.io/miguelrodo/devcontainers-r-latest
         run: |
           set -euo pipefail
-          BUILT_REF=${BUILT_REF:-${IMAGE_NAME:?}:${IMAGE_TAG:?}}
-          test "$BUILT_REF" = "ghcr.io/miguelrodo/devcontainers-hpc-unified-r462-3c142bd:v1.0.0"
+          # Test images stay in their own package. Never fall back to an ordinary one.
+          [[ "$BUILT_REF" =~ ^ghcr\.io/miguelrodo/devcontainers-(testing|hpc-unified)-[^:]+:v[0-9.]+$ ]]
           feature_sha=$(git -C .devcontainer/features/dcf rev-parse HEAD)
           test "$feature_sha" = 3c142bd79654f6006caf5c88f8b2d840731d3c3c
           test "$(git rev-parse HEAD:.devcontainer/features/dcf)" = "$feature_sha"
@@ -155,20 +146,7 @@ jobs:
           image=${BUILT_REF%:*}
           tag=${BUILT_REF##*:}
           manifest="$RUNNER_TEMP/hpc-manifest.json"
-          if ! public_manifest "$image" "$tag" > "$manifest"; then
-            for alias in v1.0.0 latest v1 v1.0; do
-              public_manifest "$PUBLIC_IMAGE" "$alias" | sha256sum
-            done > "$RUNNER_TEMP/hpc-aliases-before"
-            image=$PUBLIC_IMAGE
-            tag="hpc-unified-${feature_sha:0:12}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
-            docker tag "$BUILT_REF" "$image:$tag"
-            docker push "$image:$tag"
-            public_manifest "$image" "$tag" > "$manifest"
-            for alias in v1.0.0 latest v1 v1.0; do
-              public_manifest "$PUBLIC_IMAGE" "$alias" | sha256sum
-            done > "$RUNNER_TEMP/hpc-aliases-after"
-            diff -u "$RUNNER_TEMP/hpc-aliases-before" "$RUNNER_TEMP/hpc-aliases-after"
-          fi
+          public_manifest "$image" "$tag" > "$manifest"
 
           if jq -e 'has("manifests")' "$manifest" >/dev/null; then
             digest=$(jq -er 'first(.manifests[] | select(.platform.os == "linux" and .platform.architecture == "amd64") | .digest)' "$manifest")
