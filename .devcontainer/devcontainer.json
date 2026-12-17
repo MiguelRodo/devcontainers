@@ -6,6 +6,7 @@
   
   "remoteUser": "vscode",
   "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/python",
     "ghcr.io/rocker-org/devcontainer-features/r-rig",
     "ghcr.io/miguelrodo/devcontainerfeatures/r-packages"
   ],
