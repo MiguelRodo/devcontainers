@@ -38,7 +38,21 @@ jobs:
         with:
           imageName: projcli-smoke
           push: never
-          runCmd: python3 tests/smoke.py
+          runCmd: |
+            set -eu
+            # Older published images predate the storage Feature.
+            if [ "${{ inputs.image == '' }}" = true ] || command -v r-packages-connect >/dev/null; then
+              test "$(id -un)" = rstudio
+              test "$(readlink /r-packages/library)" = "$PWD/.r-packages/library"
+              test "$(renv3 --version)" = "renv3 0.17.0"
+              renv3 doctor --json | jq -e '.status == "complete" and .versions.renvvv == "0.17.0"'
+              Rscript -e 'stopifnot(packageVersion("renvvv") == "0.17.0",
+                normalizePath(find.package("renvvv")) == "/opt/renv3/lib/renv3/renvvv",
+                startsWith(Sys.getenv("R_LIBS_USER"), "/r-packages/library/"),
+                file.access(.libPaths()[1], 2) == 0,
+                startsWith(Sys.getenv("RENV_PATHS_CACHE"), "/r-packages/renv/cache/"))'
+            fi
+            python3 tests/smoke.py
       - name: Require completed smoke witness
         shell: bash
         run: test -s smoke-evidence/PASS.txt

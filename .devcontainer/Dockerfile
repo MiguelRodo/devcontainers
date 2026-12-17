@@ -1,4 +1,5 @@
 FROM bioconductor/bioconductor_docker:RELEASE_3_23
+LABEL io.github.miguelrodo.r-packages="1"
 
 ENV CARGO_HOME=/usr/local/cargo RUSTUP_HOME=/usr/local/rustup
 ENV PATH=/usr/local/cargo/bin:${PATH}

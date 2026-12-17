@@ -16,8 +16,8 @@ common-utils/build-info and Rocker apt/Quarto features. It adds stable Rust via
 checksum-verified rustup, C/C++ build tools, Python 3/venv, knitr/rmarkdown and
 Poppler/qpdf. Quarto 1.10.19 matches projcli's existing renderer diagnostics;
 its bundled Pandoc and TinyTeX supply HTML/PDF rendering without full TeX Live.
-Rocker's r-packages feature installs the two explicit R packages without a
-project/cache restoration framework. No CMDStan, full OS upgrade or unrelated
+Rocker's r-packages Feature installs knitr and rmarkdown in the image.
+No CMDStan, full OS upgrade or unrelated
 repository/bootstrap tools are added. This is a large existing R base, not a
 new claim of a minimal image. Only Linux x86-64 is exercised in CI.
 
@@ -78,6 +78,16 @@ Recorded versions included Rust/Cargo 1.99.1 stable, Python 3.12.3, R 4.6.1,
 knitr 1.52, rmarkdown 2.32, Quarto 1.10.19, Pandoc 3.10 and TinyTeX v2026.10.
 Later exact-head checks are required for subsequent changes. This was a
 nonpublishing runner build; it supplies no registry digest or local editor claim.
+
+## R storage in new builds
+
+On Linux amd64 the r-packages 1.2.0 Feature supplies `renv3` and the matching
+renvvv 0.17.0 R package. Run `renv3 doctor` to check them.
+
+The Feature connects `.r-packages` in the checkout to
+`/r-packages` as `rstudio` on creation. Build-time R installers run before
+the storage Feature so they leave that path free. The hook does not restore
+or snapshot projects.
 
 ## License
 
