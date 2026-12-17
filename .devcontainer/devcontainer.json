@@ -1,7 +1,16 @@
 {
   "name": "BioConductor Release 3.23",
   "image": "bioconductor/bioconductor_docker:RELEASE_3_23",
+  "containerUser": "rstudio",
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages",
+    "ghcr.io/rocker-org/devcontainer-features/quarto-cli",
+    "ghcr.io/rocker-org/devcontainer-features/r-dependent-packages"
+  ],
   "features": {
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.2.0": {
+      "renvvvVersion": "0.17.0"
+    },
     "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
     "ghcr.io/MiguelRodo/DevContainerFeatures/utils:2.0.0": {
       "reposVersion": "2.11.0",
