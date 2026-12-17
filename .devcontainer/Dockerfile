@@ -7,6 +7,7 @@ COPY cli-versions.pref /etc/apt/preferences.d/cli-versions.pref
 RUN Rscript - <<'RS'
 site <- .Library.site[dir.exists(.Library.site) & file.access(.Library.site, 2L) == 0L][1L]
 stopifnot(!is.na(site))
+Sys.setenv(R_USER_CACHE_DIR = tempdir())
 if (!requireNamespace("pak", quietly = TRUE)) {
   install.packages("pak", lib = site, repos = "https://cloud.r-project.org")
 }
