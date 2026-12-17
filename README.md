@@ -36,6 +36,19 @@ Images are built and stored in this repository's GitHub Container Registry using
 - **Default (`main`) container:** push a tag matching `v*` (e.g. `v1.0.1`). Always increment the version.
 - **New container:** create a branch whose name reflects the container's purpose (e.g. `python`), then push a tag matching `<branch>-v*` (e.g. `python-v1.0.0`).
 
+## R storage in new builds
+
+The r-packages 1.0.1 Feature connects `.r-packages` in the checkout to
+`/r-packages` as `rstudio` on creation. Build-time R installers run before
+the storage Feature so they leave that path free. The hook does not restore
+or snapshot projects.
+
+The image installs flowWorkspace from Bioconductor and pins both model
+packages to the sources in [SATVILab's catalogue](https://github.com/SATVILab/SATVILab.r-universe.dev/blob/main/packages.json).
+MIMOSA was removed in Bioconductor 3.18, so the build uses the archived
+Bioconductor 1.38.0 package and RGLab's MIMOSA2 0.99.0.900. There is no
+unified lockfile or cache purge.
+
 ## License
 
 [MIT](LICENSE) © Miguel Julio Rodo

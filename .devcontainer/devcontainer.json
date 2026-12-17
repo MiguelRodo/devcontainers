@@ -2,7 +2,14 @@
   "name": "Modified BioConductor Dev Container",
   "build": { "dockerfile": "Dockerfile" },
   "containerUser": "rstudio",
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/MiguelRodo/DevContainerFeatures/cmdstan",
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages",
+    "ghcr.io/rocker-org/devcontainer-features/quarto-cli"
+  ],
   "features": {
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1": {},
     "ghcr.io/devcontainers/features/common-utils:2": {
         "username": "rstudio",
         "installZsh": false,
@@ -19,13 +26,6 @@
     },
     "ghcr.io/rocker-org/devcontainer-features/quarto-cli:1": {
       "installTinyTex": true
-    },
-    "ghcr.io/MiguelRodo/DevContainerFeatures/renv-cache:1.15.6": {
-      "update": true,
-      "pkg": "bioc::flowWorkspace, bioc::MIMOSA, RGLab/MIMOSA2",
-      "createUnifiedLockfile": "true",
-      "purgePostUnification": "keep-one"
     }
   }
 }
-
