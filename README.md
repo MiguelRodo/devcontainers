@@ -8,6 +8,14 @@ A tag such as `v1.2.3` targets `main`. The tag `python-v1.2.3` targets the `pyth
 
 Only a full release can advance `latest` or a shorter version tag. For reproducibility record the exact image digest, rebuild with that digest and check startup. To roll back, restore the previous digest and rebuild using compatible runtime storage.
 
+## R storage in new builds
+
+The r-packages 1.0.1 Feature connects `.r-packages` in the checkout to
+`/r-packages` as `rstudio` on creation. Build-time R installers run before
+the storage Feature so they leave that path free. The hook does not restore
+or snapshot projects. The existing post-create step then uses pak to install
+dependencies when the checkout contains a DESCRIPTION file.
+
 ## License
 
 [MIT](LICENSE) © Miguel Julio Rodo

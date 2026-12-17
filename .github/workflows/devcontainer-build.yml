@@ -43,7 +43,14 @@ jobs:
           imageName: local/devcontainers-go-dev
           imageTag: ci
           push: never
-          runCmd: Rscript -e "stopifnot(requireNamespace('pak', quietly = TRUE))"
+          runCmd: |
+            set -eu
+            test "$(id -un)" = rstudio
+            test "$(readlink /r-packages/library)" = "$PWD/.r-packages/library"
+            Rscript -e 'stopifnot(startsWith(Sys.getenv("R_LIBS_USER"), "/r-packages/library/"),
+              file.access(.libPaths()[1], 2) == 0,
+              startsWith(Sys.getenv("RENV_PATHS_CACHE"), "/r-packages/renv/cache/"),
+              all(vapply(c("pak"), requireNamespace, logical(1), quietly = TRUE)))'
       - name: Verify image tools offline
         run: |
           docker run --rm --network none --entrypoint /bin/bash -i local/devcontainers-go-dev:ci -s <<'SMOKE'
