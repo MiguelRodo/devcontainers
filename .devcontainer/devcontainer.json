@@ -4,6 +4,13 @@
   // Official Go image
   "image": "mcr.microsoft.com/devcontainers/go:1-bookworm",
   
+  "remoteUser": "vscode",
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/python",
+    "ghcr.io/rocker-org/devcontainer-features/r-rig",
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages"
+  ],
+
   // Dev Container Features
   "features": {
     // Includes pipx
@@ -15,6 +22,9 @@
     "ghcr.io/devcontainers/features/github-cli:1": {},
     "ghcr.io/rocker-org/devcontainer-features/r-rig:1": {
       "version": "latest"
+    },
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.2.0": {
+      "renvvvVersion": "0.17.0"
     }
   },
   

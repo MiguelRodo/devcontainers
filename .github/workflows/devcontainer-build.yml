@@ -43,7 +43,22 @@ jobs:
           imageName: local/devcontainers-repos
           imageTag: ci
           push: never
-          runCmd: huggingface-cli --help >/dev/null && go version
+          runCmd: |
+            set -eu
+            huggingface-cli --help >/dev/null
+            go version
+            test "$(id -un)" = vscode
+            test "$(readlink /r-packages/library)" = "$PWD/.r-packages/library"
+            test "$(renv3 --version)" = "renv3 0.17.0"
+            renv3 doctor --json | python3 -c 'import json, sys
+            report = json.load(sys.stdin)
+            sys.exit(report["status"] != "complete" or report["versions"]["renvvv"] != "0.17.0")'
+            Rscript -e 'stopifnot(requireNamespace("renvvv", quietly = TRUE),
+              packageVersion("renvvv") == "0.17.0",
+              normalizePath(find.package("renvvv")) == "/opt/renv3/lib/renv3/renvvv",
+              startsWith(Sys.getenv("R_LIBS_USER"), "/r-packages/library/"),
+              file.access(.libPaths()[1], 2) == 0,
+              startsWith(Sys.getenv("RENV_PATHS_CACHE"), "/r-packages/renv/cache/"))'
       - name: Verify image tools offline
         run: |
           docker run --rm --network none --entrypoint /bin/bash -i local/devcontainers-repos:ci -s <<'SMOKE'

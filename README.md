@@ -8,6 +8,16 @@ A tag such as `v1.2.3` targets `main`. The tag `python-v1.2.3` targets the `pyth
 
 Only a full release can advance `latest` or a shorter version tag. For reproducibility record the exact image digest, rebuild with that digest and check startup. To roll back, restore the previous digest and rebuild using compatible runtime storage.
 
+## R storage in new builds
+
+After r-rig installs the latest R, the r-packages 1.2.0 Feature installs
+`renv3` and the matching renvvv 0.17.0 R package on Linux amd64.
+Run `renv3 doctor` to check the installation.
+
+On creation, the Feature connects storage in the checkout’s `.r-packages`
+directory to `/r-packages` as `vscode`. It leaves project restoration and
+snapshotting to you. Go workspaces still download modules after creation.
+
 ## License
 
 [MIT](LICENSE) © Miguel Julio Rodo
