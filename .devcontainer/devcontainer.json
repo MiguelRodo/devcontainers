@@ -3,7 +3,14 @@
   "build": { "dockerfile": "Dockerfile" },
   "containerUser": "rstudio",
   "remoteUser": "rstudio",
+  "overrideFeatureInstallOrder": [
+    "ghcr.io/devcontainers/features/common-utils",
+    "ghcr.io/rocker-org/devcontainer-features/apt-packages",
+    "ghcr.io/rocker-org/devcontainer-features/r-packages",
+    "ghcr.io/rocker-org/devcontainer-features/quarto-cli"
+  ],
   "features": {
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1": {},
     "ghcr.io/devcontainers/features/common-utils:2": {
       "username": "rstudio",
       "installZsh": false,
