@@ -8,7 +8,7 @@ Semantically versioned, pre-built [dev containers](https://containers.dev/) inte
 
 | Branch | Description | Image |
 |--------|-------------|-------|
-| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and r-packages 1.1.0 in source | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
+| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and r-packages 1.2.0 in source | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
 | `go-dev`, `projcli`, `projects`, `repos` | Other ordinary containers, named for their purpose | `ghcr.io/miguelrodo/devcontainers-<branch>:<tag>` |
 | `testing-*` | Experimental configurations and dependency development. Not for production use | `ghcr.io/miguelrodo/devcontainers-testing-<name>:<tag>` |
 
@@ -39,12 +39,12 @@ The pinned `v1.19.0` image includes the renv-cache tools and a small pinned rest
 ## Building the current branch
 
 The [development configuration](.devcontainer/devcontainer.json) uses
-`ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.1.0` as its only R
+`ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.2.0` as its only R
 storage Feature. Rebuild from source to use it. Published tags keep their
 original storage layout. Avoid layering another storage Feature onto either image.
 
 On Linux amd64 the Feature installs the `renv3` CLI and matching renvvv
-0.16.0 R package. Run `renv3 doctor` to check them. The Feature prewarms
+0.17.0 R package. Run `renv3 doctor` to check them. The Feature prewarms
 only exact versions for the pinned public smoke fixture. At creation the Feature connects private workspace storage in
 `.r-packages` to `/r-packages`, leaving `/renv/cache` visible. Opening a
 workspace leaves project dependencies unchanged. In an activated project
