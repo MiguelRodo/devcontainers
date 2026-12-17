@@ -11,10 +11,13 @@ if (!requireNamespace("pak", quietly = TRUE)) {
   install.packages("pak", lib = site, repos = "https://cloud.r-project.org")
 }
 pak::pkg_install(c(
+  # cytolib 2.24 bundles Boost.Filesystem sources incompatible with BH 1.93.
+  "BH@1.90.0-1",
   "flowWorkspace",
   "bioc/MIMOSA@477a1a320fcccbf7264aeb491d828de79b490c23",
   "RGLab/MIMOSA2@7d341920f84e86ba2b822aff1b2d101fe354c5ac"
 ), lib = site, ask = FALSE)
-stopifnot(packageVersion("MIMOSA", lib.loc = site) == "1.38.0",
+stopifnot(packageVersion("BH", lib.loc = site) == "1.90.0-1",
+          packageVersion("MIMOSA", lib.loc = site) == "1.38.0",
           packageVersion("MIMOSA2", lib.loc = site) == "0.99.0.900")
 RS

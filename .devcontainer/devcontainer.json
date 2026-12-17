@@ -5,8 +5,11 @@
   "overrideFeatureInstallOrder": [
     "ghcr.io/devcontainers/features/common-utils",
     "ghcr.io/MiguelRodo/DevContainerFeatures/cmdstan",
+    "ghcr.io/MiguelRodo/DevContainerFeatures/utils",
     "ghcr.io/rocker-org/devcontainer-features/apt-packages",
-    "ghcr.io/rocker-org/devcontainer-features/quarto-cli"
+    "ghcr.io/rocker-org/devcontainer-features/quarto-cli",
+    "ghcr.io/MiguelRodo/DevContainerFeatures/build-info",
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages"
   ],
   "features": {
     "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.1.0": {
