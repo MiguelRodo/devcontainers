@@ -1,0 +1,32 @@
+name: MIMOSA image smoke
+
+on:
+  pull_request:
+    branches: [2026-mimosa-stan]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
+        with:
+          imageName: local/devcontainers-2026-mimosa-stan
+          imageTag: ci
+          push: never
+          runCmd: |
+            set -eu
+            test "$(id -un)" = rstudio
+            test "$(readlink /r-packages/library)" = "$PWD/.r-packages/library"
+            test "$(renv3 --version)" = "renv3 0.16.0"
+            renv3 doctor --json | jq -e '.status == "complete" and .versions.renvvv == "0.16.0"'
+            Rscript -e 'stopifnot(packageVersion("renvvv") == "0.16.0",
+              normalizePath(find.package("renvvv")) == "/opt/renv3/lib/renv3/renvvv",
+              startsWith(Sys.getenv("R_LIBS_USER"), "/r-packages/library/"),
+              file.access(.libPaths()[1], 2) == 0,
+              startsWith(Sys.getenv("RENV_PATHS_CACHE"), "/r-packages/renv/cache/"),
+              all(vapply(c("flowWorkspace", "MIMOSA", "MIMOSA2", "cmdstanr"), requireNamespace, logical(1), quietly = TRUE)))'
