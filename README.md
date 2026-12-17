@@ -8,7 +8,7 @@ Semantically versioned, pre-built [dev containers](https://containers.dev/) inte
 
 | Branch | Description | Image |
 |--------|-------------|-------|
-| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and renv-cache 1.19.1 | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
+| `main` | Production R 4.6.2, Bioconductor 3.24, arf 0.7.2, Quarto and r-packages 1.0.1 in source | `ghcr.io/miguelrodo/devcontainers-main:<tag>` |
 | `go-dev`, `projcli`, `projects`, `repos` | Other ordinary containers, named for their purpose | `ghcr.io/miguelrodo/devcontainers-<branch>:<tag>` |
 | `testing-*` | Experimental configurations and dependency development. Not for production use | `ghcr.io/miguelrodo/devcontainers-testing-<name>:<tag>` |
 
@@ -34,7 +34,21 @@ Add a `.devcontainer/devcontainer.json` to your project referencing the desired 
 
 This works with both VS Code and [Positron](https://github.com/posit-dev/positron). In VS Code the R extension uses arf with bracketed paste. On creation, the Dev Container runs `setupmjr r` to configure arf and lintr. Existing settings are preserved. See the [R console guide](https://miguelrodo.github.io/devcontainers/#r-console).
 
-Use `main` for current R and Bioconductor. The production image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
+The pinned `v1.19.0` image includes the renv-cache tools and a small pinned restore fixture. Project dependencies require their own lockfile. Run `renv-cache-restore --restore` explicitly from the project. Keep its activation files and a separate writable `/renv/runtime` for each incompatible image. Leave `/renv/cache` visible.
+
+## Building the current branch
+
+The [development configuration](.devcontainer/devcontainer.json) uses
+`ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1` as its only R
+storage Feature. Rebuild from source to use it. Published tags keep their
+original storage layout. Avoid layering another storage Feature onto either image.
+
+The image installs renv 1.3.1 and renvvv 0.16.0 and warms a small smoke
+fixture. At creation the Feature connects private workspace storage in
+`.r-packages` to `/r-packages`, leaving `/renv/cache` visible. Opening a
+workspace leaves project dependencies unchanged. In an activated project
+with a reviewed lock, run `Rscript -e 'renv::restore(prompt = FALSE)'` and
+check `renv::status()`. Warm your project's own dependencies before going offline.
 
 ## Verify this image
 

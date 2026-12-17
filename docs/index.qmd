@@ -25,7 +25,7 @@ Both images use the `ghcr.io/miguelrodo/` prefix. The `r-4.0.0` and `r-latest` t
 }
 ```
 
-The production image includes Quarto, renv 1.3.1, renvvv 0.11.0, renv-cache 1.19.1, repos 2.11.0 and setupmjr 0.19.0. It already provides [renv-cache](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html). Adding a second copy to the same image is unnecessary.
+The published v1.19.0 image includes Quarto, renv 1.3.1, renvvv 0.11.0, renv-cache 1.19.1, repos 2.11.0 and setupmjr 0.19.0. It already provides [renv-cache](https://miguelrodo.github.io/DevContainerFeatures/features/renv-cache.html). Adding a second copy to the same image is unnecessary.
 
 ## R console
 
@@ -41,7 +41,23 @@ arf
 
 The creation hook also writes `~/.lintr` if absent. The default rules disable object name and length checks while keeping other linters enabled. Install `lintr` in the project to run checks. For manual setup without lint settings, run `setupmjr r --not-lintr`. See [R setup with arf](https://miguelrodo.github.io/setupmjr/r.html).
 
-## Restore a project
+## Building the current branch
+
+The [development configuration](https://github.com/MiguelRodo/devcontainers/blob/main/.devcontainer/devcontainer.json) uses
+`ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1` as its only R
+storage Feature. Rebuild from source to use it. Published tags keep their
+original storage layout. Avoid layering another storage Feature onto either image.
+
+The image installs renv 1.3.1 and renvvv 0.16.0 and warms a small smoke
+fixture. At creation the Feature connects private workspace storage in
+`.r-packages` to `/r-packages`, leaving `/renv/cache` visible. Opening a
+workspace leaves project dependencies unchanged. In an activated project
+with a reviewed lock, run `Rscript -e 'renv::restore(prompt = FALSE)'` and
+check `renv::status()`. Warm your project's own dependencies before going offline.
+
+For a direct Docker run, invoke `r-packages-connect` in the writable workspace before starting R. With Apptainer, bind a private writable directory to `/r-packages`. Keep the image cache visible.
+
+## Restore with published v1.19.0
 
 Open a terminal inside the container, change to the project root and select the intended renv profile. Check the lockfile first. A missing lock can result in a successful exit without a restore.
 
@@ -59,7 +75,7 @@ clean library for an exact reproduction.
 
 The image contains a small verification fixture. It does not include every project's dependencies. For offline work, prewarm the cache from your own lockfile, including the pinned renv version.
 
-## Keep the runtime writable
+### Keep the v1.19.0 runtime writable
 
 | Location | Role |
 | --- | --- |
