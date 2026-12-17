@@ -10,8 +10,8 @@ Only a full release can advance `latest` or a shorter version tag. For reproduci
 
 ## R storage in new builds
 
-On Linux amd64 the r-packages 1.1.0 Feature supplies `renv3` and the matching
-renvvv 0.16.0 R package. Run `renv3 doctor` to check them.
+On Linux amd64 the r-packages 1.2.0 Feature supplies `renv3` and the matching
+renvvv 0.17.0 R package. Run `renv3 doctor` to check them.
 
 The Feature connects `.r-packages` in the checkout to
 `/r-packages` as `rstudio` on creation. Build-time R installers run before
