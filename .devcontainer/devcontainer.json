@@ -9,7 +9,9 @@
     "ghcr.io/rocker-org/devcontainer-features/quarto-cli"
   ],
   "features": {
-    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1": {},
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.1.0": {
+      "renvvvVersion": "0.16.0"
+    },
     "ghcr.io/devcontainers/features/common-utils:2": {
         "username": "rstudio",
         "installZsh": false,
