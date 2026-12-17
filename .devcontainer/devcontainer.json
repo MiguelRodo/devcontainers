@@ -8,7 +8,9 @@
     "ghcr.io/rocker-org/devcontainer-features/r-dependent-packages"
   ],
   "features": {
-    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.0.1": {},
+    "ghcr.io/miguelrodo/devcontainerfeatures/r-packages:1.1.0": {
+      "renvvvVersion": "0.16.0"
+    },
     "ghcr.io/MiguelRodo/DevContainerFeatures/build-info:1.4.2": {},
     "ghcr.io/MiguelRodo/DevContainerFeatures/utils:2.0.0": {
       "reposVersion": "2.11.0",

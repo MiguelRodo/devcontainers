@@ -10,7 +10,10 @@ Only a full release can advance `latest` or a shorter version tag. For reproduci
 
 ## R storage in new builds
 
-The r-packages 1.0.1 Feature connects `.r-packages` in the checkout to
+On Linux amd64 the r-packages 1.1.0 Feature supplies `renv3` and the matching
+renvvv 0.16.0 R package. Run `renv3 doctor` to check them.
+
+The Feature connects `.r-packages` in the checkout to
 `/r-packages` as `rstudio` on creation. Build-time R installers run before
 the storage Feature so they leave that path free. The hook does not restore
 or snapshot projects. The existing post-create step then uses pak to install
